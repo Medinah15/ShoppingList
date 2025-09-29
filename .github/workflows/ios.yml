@@ -12,8 +12,8 @@ jobs:
       - name: Build project
         run: |
           xcodebuild \
-            -project ShoppingList27.xcodeproj \
-            -scheme ShoppingList27 \
+            -project ShoppingList28.xcodeproj \
+            -scheme ShoppingList28 \
             -sdk iphonesimulator \
             -destination 'platform=iOS Simulator,name=iPhone 15,OS=17.0' \
             clean build
@@ -21,8 +21,8 @@ jobs:
       - name: Run tests
         run: |
           xcodebuild \
-            -project ShoppingList27.xcodeproj \
-            -scheme ShoppingList27 \
+            -project ShoppingList28.xcodeproj \
+            -scheme ShoppingList28 \
             -sdk iphonesimulator \
             -destination 'platform=iOS Simulator,name=iPhone 15,OS=17.0' \
             test
