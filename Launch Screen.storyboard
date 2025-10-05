@@ -27,7 +27,7 @@
                             </label>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="Bcu-3y-fUS"/>
-                        <color key="backgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                        <color key="backgroundColor" name="slBackground"/>
                         <constraints>
                             <constraint firstItem="uIG-cC-yjC" firstAttribute="centerY" secondItem="Bcu-3y-fUS" secondAttribute="centerY" id="1fd-6X-5OA"/>
                             <constraint firstItem="Bcu-3y-fUS" firstAttribute="bottom" secondItem="h4C-dB-fj6" secondAttribute="bottom" constant="140" id="1t4-nY-BIm"/>
@@ -45,6 +45,9 @@
     </scenes>
     <resources>
         <image name="itemsListEmpty" width="343" height="343"/>
+        <namedColor name="slBackground">
+            <color red="0.96078431372549022" green="0.96078431372549022" blue="0.96078431372549022" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
         <namedColor name="slPressed">
             <color red="0.062745098039215685" green="0.3843137254901961" blue="0.41960784313725491" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </namedColor>
