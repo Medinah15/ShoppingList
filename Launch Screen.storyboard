@@ -19,8 +19,8 @@
                             <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="itemsListEmpty" translatesAutoresizingMaskIntoConstraints="NO" id="uIG-cC-yjC">
                                 <rect key="frame" x="25" y="267" width="343" height="343"/>
                             </imageView>
-                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Список покупок" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="h4C-dB-fj6">
-                                <rect key="frame" x="80" y="622" width="232" height="56"/>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Список покупок" textAlignment="center" lineBreakMode="characterWrap" baselineAdjustment="alignBaselines" minimumScaleFactor="0.5" translatesAutoresizingMaskIntoConstraints="NO" id="h4C-dB-fj6">
+                                <rect key="frame" x="80" y="622" width="233" height="56"/>
                                 <fontDescription key="fontDescription" name="Noteworthy-Light" family="Noteworthy" pointSize="35"/>
                                 <color key="textColor" name="slPressed"/>
                                 <nil key="highlightedColor"/>
@@ -31,7 +31,8 @@
                         <constraints>
                             <constraint firstItem="uIG-cC-yjC" firstAttribute="centerY" secondItem="Bcu-3y-fUS" secondAttribute="centerY" id="1fd-6X-5OA"/>
                             <constraint firstItem="Bcu-3y-fUS" firstAttribute="bottom" secondItem="h4C-dB-fj6" secondAttribute="bottom" constant="140" id="1t4-nY-BIm"/>
-                            <constraint firstItem="Bcu-3y-fUS" firstAttribute="trailing" secondItem="h4C-dB-fj6" secondAttribute="trailing" constant="81" id="O1z-jP-sBl"/>
+                            <constraint firstItem="h4C-dB-fj6" firstAttribute="centerX" secondItem="Bcu-3y-fUS" secondAttribute="centerX" id="GME-Cl-9fB"/>
+                            <constraint firstItem="Bcu-3y-fUS" firstAttribute="trailing" secondItem="h4C-dB-fj6" secondAttribute="trailing" constant="80" id="O1z-jP-sBl"/>
                             <constraint firstItem="h4C-dB-fj6" firstAttribute="leading" secondItem="Bcu-3y-fUS" secondAttribute="leading" constant="80" id="PAn-Zf-Mxw"/>
                             <constraint firstItem="uIG-cC-yjC" firstAttribute="centerX" secondItem="Bcu-3y-fUS" secondAttribute="centerX" id="i28-jh-Pt1"/>
                         </constraints>
