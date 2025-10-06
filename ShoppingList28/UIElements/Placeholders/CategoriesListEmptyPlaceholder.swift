@@ -1,13 +1,6 @@
-//
-//  LetsPlanPurchasesPlaceholder.swift
-//  ShoppingList28
-//
-//  Created by Алексей Непряхин on 06.10.2025.
-//
-
 import SwiftUI
 
-struct LetsPlanPurchasesPlaceholder1: View {
+struct CategoriesListEmptyPlaceholder: View {
     var body: some View {
         VStack(alignment: .center) {
             Image("categoriesListEmpty")
@@ -25,5 +18,5 @@ struct LetsPlanPurchasesPlaceholder1: View {
 }
 
 #Preview {
-    LetsPlanPurchasesPlaceholder1()
+    CategoriesListEmptyPlaceholder()
 }
