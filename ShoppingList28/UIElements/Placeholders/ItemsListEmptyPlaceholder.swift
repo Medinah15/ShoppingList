@@ -6,13 +6,13 @@ struct ItemsListEmptyPlaceholder: View {
             Image("itemsListEmpty")
                 .resizable()
                 .scaledToFit()
-                .padding(EdgeInsets(top: 0, leading: 16, bottom: 28, trailing: 16))
+                .padding(.bottom, 28)
             
             Text("Давайте спланируем покупки!")
                 .font(.medium20)
-                .padding(EdgeInsets(top: 0, leading: 0, bottom: 4, trailing: 0))
+                .padding(.bottom, 4)
             
-            Text("Создайте свой первый список")
+            Text("Начните добавлять товары")
                 .font(.regular17)
         }
     }
