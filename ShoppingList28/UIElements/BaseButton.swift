@@ -8,7 +8,7 @@ struct BaseButton: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(.medium20)
+                .font(.medium17)
                 .foregroundColor(isActive ? .slWhite : .slHint)
                 .frame(maxWidth: .infinity)
                 .frame(height: 44)
