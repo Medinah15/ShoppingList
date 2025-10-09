@@ -114,7 +114,7 @@ private struct _BaseTextFieldPreview: View {
             BaseTextField(
                 placeholder: "Введите название списка",
                 text: $text,
-                existingItems: ["Новый год", "Koshke", "Вечеринка малого"],
+                existingItems: ["Новый год", "Кошке", "Вечеринка малого"],
                 inputType: .list
             )
             BaseTextField(
