@@ -5,6 +5,12 @@ struct BaseButton: View {
     let isActive: Bool
     let action: () -> Void
     
+    init(title: String, isActive: Bool = true, action: @escaping () -> Void) {
+        self.title = title
+        self.isActive = isActive
+        self.action = action
+    }
+    
     var body: some View {
         Button(action: action) {
             Text(title)
