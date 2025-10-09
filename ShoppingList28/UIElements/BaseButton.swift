@@ -18,3 +18,10 @@ struct BaseButton: View {
         .disabled(!isActive)
     }
 }
+
+#Preview {
+    BaseButton(title: "Создать", isActive: true) {}
+        .padding(16)
+    BaseButton(title: "Добавить", isActive: false) {}
+        .padding(.horizontal, 16)
+}
