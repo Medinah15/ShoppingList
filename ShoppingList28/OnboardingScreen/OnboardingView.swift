@@ -6,3 +6,48 @@
 //
 
 import SwiftUI
+
+struct OnboardingView: View {
+    var startButton: BaseButton
+    @Binding var isOnboardingCompleted: Bool
+    
+    var body: some View {
+        VStack(alignment: .center) {
+            Text("Добро пожаловать!")
+                .font(.regular34)
+                .padding(EdgeInsets(top: 48, leading: 16, bottom: 40, trailing: 16))
+            
+            Image("onboarding")
+                .resizable()
+                .scaledToFit()
+                .padding(.bottom, 40)
+            VStack(spacing: 12) {
+            Text("Никогда не забывайте,\nчто нужно купить")
+                .multilineTextAlignment(.center)
+                .font(.semibold22)
+                .padding(.bottom, 12)
+            Text("Создавайте списки\n и не переживайте о покупках")
+                .multilineTextAlignment(.center)
+                .font(.regular17)
+        }
+        .padding(.bottom, 60)
+        
+            BaseButton(title: "Начать", action: { isOnboardingCompleted = true
+            }
+            )
+        }
+        .padding(.horizontal, 16)
+    }
+}
+
+#Preview {
+    OnboardingView(
+        startButton: BaseButton(
+            title: "Начать",
+            action: {
+                print("Кнопка нажата")
+            }
+        ),
+        isOnboardingCompleted: .constant(false)
+    )
+}
