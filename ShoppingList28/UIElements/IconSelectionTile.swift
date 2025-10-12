@@ -9,7 +9,7 @@ import SwiftUI
 /// - the name of the selected icon via the `selectedIcon` binding
 struct IconSelectionTile: View {
     @Binding var selectedIcon: String?
-
+    
     @State private var selectedIndex: Int?
     
     var selectedColor: Color?
@@ -84,7 +84,7 @@ struct IconSelectionTile: View {
     }
 }
 
-#Preview {
+#Preview("Icon Selection Light") {
     ZStack {
         Color.slBackground
             .ignoresSafeArea()
@@ -92,4 +92,15 @@ struct IconSelectionTile: View {
         IconSelectionTile()
             .padding()
     }
+}
+
+#Preview("Icon Selection Dark") {
+    ZStack {
+        Color.slBackground
+            .ignoresSafeArea()
+        
+        IconSelectionTile(selectedColor: .slAdditionalBlue)
+            .padding()
+    }
+    .preferredColorScheme(.dark)
 }

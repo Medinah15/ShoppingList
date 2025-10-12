@@ -16,7 +16,7 @@ struct CategoryIconCell: View {
     init(
         imageName: String = "airplane",
         isSelected: Bool = false,
-        selectionColor: Color? = nil,
+        selectionColor: Color? = nil
     ) {
         self.imageName = imageName
         self.isSelected = isSelected
@@ -35,10 +35,23 @@ struct CategoryIconCell: View {
     }
 }
 
-#Preview {
-    CategoryIconCell()
-        .frame(width: 56, height: 56)
-    
-    CategoryIconCell(isSelected: true)
-        .frame(width: 56, height: 56)
+#Preview("Category Icon Light") {
+    VStack {
+        CategoryIconCell()
+            .frame(width: 56, height: 56)
+        
+        CategoryIconCell(isSelected: true)
+            .frame(width: 56, height: 56)
+    }
+}
+
+#Preview("Category Icon Dark") {
+    VStack {
+        CategoryIconCell()
+            .frame(width: 56, height: 56)
+        
+        CategoryIconCell(isSelected: true)
+            .frame(width: 56, height: 56)
+    }
+    .preferredColorScheme(.dark)
 }
