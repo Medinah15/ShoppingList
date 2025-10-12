@@ -6,26 +6,80 @@
 //
 import SwiftUI
 
-// MARK: - InputType
 enum InputType {
     case list
     case product
 }
 
-// MARK: - BaseTextField
 struct BaseTextField: View {
     
-    // MARK: - Properties
-    let placeholder: String
     @Binding var text: String
     let existingItems: [String]
     let inputType: InputType
     
-    // MARK: - State
     @State private var showError = false
     @FocusState private var isFocused: Bool
     
-    // MARK: - Computed
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            inputField
+            errorLabel
+        }
+        .animation(.easeInOut, value: showError)
+    }
+    
+    // MARK: - Subviews
+    private var inputField: some View {
+        TextField("", text: $text,
+                  prompt: Text(placeholder).foregroundStyle(.slHint)
+        )
+        .foregroundStyle(.slTextForegroundSecondary)
+        .tint(showError ? .slSystemRed : .slTurquoise)
+        .font(.regular17)
+        .padding(.horizontal, 16)
+        .frame(height: 54)
+        .background(fieldBackground)
+        .focused($isFocused)
+        .onChange(of: text, initial: false) { _, newValue in
+            validateInput(newValue)
+        }
+        .overlay(alignment: .trailing) { trailingClearButton }
+    }
+    
+    private var trailingClearButton: some View {
+        Group {
+            if !text.isEmpty {
+                Button {
+                    text = ""
+                    showError = false
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .symbolRenderingMode(.palette)
+                        .foregroundStyle(.slClearIconGlyph, .slHint)
+                }
+                .padding(.trailing, 16)
+            }
+        }
+    }
+    
+    private var fieldBackground: some View {
+        RoundedRectangle(cornerRadius: 12)
+            .fill(.slTileBackground)
+            .stroke(showError ? .slSystemRed : .clear, lineWidth: 1)
+    }
+    
+    private var errorLabel: some View {
+        Group {
+            if showError {
+                Text(errorMessage)
+                    .font(.regular13)
+                    .foregroundStyle(.slSystemRed)
+                    .padding(.horizontal, 8)
+                    .transition(.opacity.combined(with: .slide))
+            }
+        }
+    }
+    
     private var errorMessage: String {
         switch inputType {
         case .list:
@@ -35,64 +89,13 @@ struct BaseTextField: View {
         }
     }
     
-    private var hasError: Bool {
-        showError
-    }
-    
-    // MARK: - Body
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            ZStack(alignment: .trailing) {
-                TextField(placeholder, text: $text,
-                          prompt: Text(placeholder).foregroundColor(Color("slHint"))
-                )
-                .foregroundColor(Color("slTextForegroundSecondary"))
-                .tint(hasError ? Color("slSystemRed") : Color("slTurquoise"))
-                .font(.regular17)
-                .padding(.horizontal, 16)
-                .frame(height: 54)
-                .background(
-                    RoundedRectangle(cornerRadius: 12)
-                        .fill(Color("slTileBackground"))
-                        .stroke(hasError ? Color("slSystemRed") : Color.clear, lineWidth: 1)
-                )
-                .focused($isFocused)
-                .onChange(of: text) { newValue in
-                    validateInput(newValue)
-                }
-                .overlay(
-                    HStack {
-                        Spacer()
-                        if !text.isEmpty {
-                            Button {
-                                text = ""
-                                showError = false
-                            } label: {
-                                Image(systemName: "xmark.circle.fill")
-                                    .symbolRenderingMode(.palette)
-                                    .foregroundStyle(
-                                        (Color("vector")),
-                                        Color("slHint")
-                                    )
-                            }
-                            .padding(.trailing, 16)
-                        }
-                    }
-                )
-            }
-            
-            if hasError {
-                Text(errorMessage)
-                    .font(.regular13)
-                    .foregroundColor(Color("slSystemRed"))
-                    .padding(.horizontal, 8)
-                    .transition(.opacity.combined(with: .slide))
-            }
+    private var placeholder: LocalizedStringKey {
+        switch inputType {
+        case .list:    "Введите название списка"
+        case .product: "Введите название товара"
         }
-        .animation(.easeInOut, value: hasError)
     }
     
-    // MARK: - Validation
     private func validateInput(_ value: String) {
         if value.isEmpty {
             showError = false
@@ -112,18 +115,31 @@ private struct _BaseTextFieldPreview: View {
     var body: some View {
         VStack(spacing: 40) {
             BaseTextField(
-                placeholder: "Введите название списка",
                 text: $text,
                 existingItems: ["Новый год", "Кошке", "Вечеринка малого"],
                 inputType: .list
             )
             BaseTextField(
-                placeholder: "Введите название товара",
                 text: $text,
                 existingItems: ["Хлеб", "Молоко", "Чайник"],
                 inputType: .product
             )
         }
         .padding()
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(.slBackground)
     }
+}
+
+#Preview("Light") {
+    _BaseTextFieldPreview()
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(.slBackground)
+}
+
+#Preview("Dark") {
+    _BaseTextFieldPreview()
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(.slBackground)
+        .preferredColorScheme(.dark)
 }
