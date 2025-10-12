@@ -21,7 +21,8 @@ struct OnboardingView: View {
                 .resizable()
                 .scaledToFit()
                 .padding(.bottom, 40)
-            VStack(spacing: 12) {
+            
+            VStack(alignment: .center) {
             Text("Никогда не забывайте,\nчто нужно купить")
                 .multilineTextAlignment(.center)
                 .font(.semibold22)
@@ -37,6 +38,7 @@ struct OnboardingView: View {
             )
         }
         .padding(.horizontal, 16)
+        .padding(.bottom, 20)
     }
 }
 
