@@ -7,12 +7,11 @@ struct ColorSelectionTile: View {
                                    .slAdditionalRed,
                                    .slAdditionalYellow]
     
-    let title: String
     @Binding var selectedColor: Color?
     
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(title)
+            Text("Выберите цвет")
                 .font(.regular16)
                 .foregroundStyle(.slTextForegroundSecondary)
             
@@ -50,6 +49,6 @@ struct ColorSelectionTile: View {
     Color.gray
         .ignoresSafeArea()
         .overlay {
-            ColorSelectionTile(title: "Выберите цвет", selectedColor: $selectedColor)
+            ColorSelectionTile(selectedColor: $selectedColor)
         }
 }
