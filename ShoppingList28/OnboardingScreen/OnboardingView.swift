@@ -15,6 +15,8 @@ struct OnboardingView: View {
         VStack(alignment: .center) {
             Text("Добро пожаловать!")
                 .font(.regular34)
+                .minimumScaleFactor(0.7)
+                .lineLimit(1)
                 .padding(EdgeInsets(top: 48, leading: 16, bottom: 40, trailing: 16))
             
             Image("onboarding")
