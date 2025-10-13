@@ -9,9 +9,7 @@ import SwiftUI
 /// - the name of the selected icon via the `selectedIcon` binding
 struct IconSelectionTile: View {
     @Binding var selectedIcon: String?
-    
     @State private var selectedIndex: Int?
-    
     var selectedColor: Color?
     
     private let categoryIcons = [
@@ -21,18 +19,9 @@ struct IconSelectionTile: View {
         "gift", "paw", "snow"
     ]
     
-    init(
-        selectedIcon: Binding<String?> = .constant(nil),
-        selectedColor: Color? = nil
-    ) {
-        self._selectedIcon = selectedIcon
-        self.selectedColor = selectedColor
-    }
-    
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             titleSection
-            
             iconSelectionSection
         }
         .frame(maxWidth: .infinity)
@@ -89,7 +78,7 @@ struct IconSelectionTile: View {
         Color.slBackground
             .ignoresSafeArea()
         
-        IconSelectionTile()
+        IconSelectionTile(selectedIcon: .constant(nil), selectedColor: .slAdditionalRed)
             .padding()
     }
 }
@@ -99,7 +88,7 @@ struct IconSelectionTile: View {
         Color.slBackground
             .ignoresSafeArea()
         
-        IconSelectionTile(selectedColor: .slAdditionalBlue)
+        IconSelectionTile(selectedIcon: .constant(nil), selectedColor: .slAdditionalBlue)
             .padding()
     }
     .preferredColorScheme(.dark)

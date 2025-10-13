@@ -13,16 +13,6 @@ struct CategoryIconCell: View {
     let isSelected: Bool
     let selectionColor: Color?
     
-    init(
-        imageName: String = "airplane",
-        isSelected: Bool = false,
-        selectionColor: Color? = nil
-    ) {
-        self.imageName = imageName
-        self.isSelected = isSelected
-        self.selectionColor = selectionColor
-    }
-    
     var body: some View {
         Image(imageName)
             .resizable()
@@ -37,20 +27,20 @@ struct CategoryIconCell: View {
 
 #Preview("Category Icon Light") {
     VStack {
-        CategoryIconCell()
+        CategoryIconCell(imageName: "airplane", isSelected: false, selectionColor: .slAdditionalBlue)
             .frame(width: 56, height: 56)
         
-        CategoryIconCell(isSelected: true)
+        CategoryIconCell(imageName: "airplane", isSelected: true, selectionColor: .slAdditionalBlue)
             .frame(width: 56, height: 56)
     }
 }
 
 #Preview("Category Icon Dark") {
     VStack {
-        CategoryIconCell()
+        CategoryIconCell(imageName: "cart", isSelected: false, selectionColor: .slAdditionalBlue)
             .frame(width: 56, height: 56)
         
-        CategoryIconCell(isSelected: true)
+        CategoryIconCell(imageName: "cart", isSelected: true, selectionColor: .slAdditionalRed)
             .frame(width: 56, height: 56)
     }
     .preferredColorScheme(.dark)
