@@ -9,9 +9,23 @@ import SwiftUI
 
 @main
 struct ShoppingList28App: App {
+    @AppStorage("isOnboardingCompleted") private var isOnboardingCompleted = false
+    
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            if isOnboardingCompleted {
+                ContentView()
+            } else {
+                OnboardingView(
+                    startButton: BaseButton(
+                        title: "Начать",
+                        action: {
+                            isOnboardingCompleted = true
+                        }
+                    ),
+                    isOnboardingCompleted: $isOnboardingCompleted
+                )
+            }
         }
     }
 }
