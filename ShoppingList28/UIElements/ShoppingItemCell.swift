@@ -3,12 +3,12 @@ import SwiftUI
 /// Displays a single shopping list item with a checkbox, title, and quantity.
 ///
 /// Accepts:
-/// - `item`: a binding to a model representing a shopping list entry (`ListItem`)
+/// - `item`: a binding to a model representing a shopping list entry (`ShoppingItem`)
 ///
 /// Behavior:
 /// - toggles `isPurchased` when the checkbox is tapped
-struct ListItemCell: View {
-    @Binding var item: ListItem
+struct ShoppingItemCell: View {
+    @Binding var item: ShoppingItem
     
     var body: some View {
         VStack {
@@ -62,14 +62,14 @@ struct ListItemCell: View {
 }
 
 #Preview("Item List Light") {
-    @Previewable @State var item1 = ListItem(
+    @Previewable @State var item1 = ShoppingItem(
         id: UUID(),
         title: "Чайник",
         quantity: 2,
         isPurchased: true
     )
     
-    @Previewable @State var item2 = ListItem(
+    @Previewable @State var item2 = ShoppingItem(
         id: UUID(),
         title: "Чашка",
         quantity: 11,
@@ -87,8 +87,8 @@ struct ListItemCell: View {
                 .foregroundStyle(.slTextForegroundSecondary)
                 .padding(.top, 12)
             ) {
-                ListItemCell(item: $item1)
-                ListItemCell(item: $item2)
+                ShoppingItemCell(item: $item1)
+                ShoppingItemCell(item: $item2)
             }
         }
         .listStyle(.plain)
@@ -98,14 +98,14 @@ struct ListItemCell: View {
 }
 
 #Preview("Item List Dark") {
-    @Previewable @State var item1 = ListItem(
+    @Previewable @State var item1 = ShoppingItem(
         id: UUID(),
         title: "Корм для кота",
         quantity: 6,
         isPurchased: false
     )
     
-    @Previewable @State var item2 = ListItem(
+    @Previewable @State var item2 = ShoppingItem(
         id: UUID(),
         title: "Наполнитель для туалета кота",
         quantity: 2,
@@ -123,8 +123,8 @@ struct ListItemCell: View {
                 .foregroundStyle(.slTextForegroundSecondary)
                 .padding(.top, 12)
             ) {
-                ListItemCell(item: $item1)
-                ListItemCell(item: $item2)
+                ShoppingItemCell(item: $item1)
+                ShoppingItemCell(item: $item2)
             }
         }
         .listStyle(.plain)

@@ -1,15 +1,8 @@
-//
-//  ListItem.swift
-//  ShoppingList28
-//
-//  Created by Rodion Kim on 2025/10/14.
-//
-
 import SwiftUI
 import SwiftData
 
 @Observable
-class ListItem {
+class ShoppingItem {
     let id: UUID
     var title: String
     var quantity: Int
