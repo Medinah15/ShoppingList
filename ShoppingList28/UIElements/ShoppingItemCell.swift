@@ -35,8 +35,12 @@ struct ShoppingItemCell: View {
             item.isPurchased.toggle()
         } label: {
             Image(systemName: item.isPurchased ? "checkmark.square.fill" : "square")
+                .symbolRenderingMode(.palette)
+                .foregroundStyle(
+                    item.isPurchased ? .slWhite : .slCheckboxBorder,
+                    item.isPurchased ? .slTurquoise : .clear
+                )
                 .font(.system(size: 22))
-                .foregroundStyle(item.isPurchased ? .slTurquoise : .slList)
         }
         .buttonStyle(.plain)
         .padding(.top, 8)
@@ -46,7 +50,7 @@ struct ShoppingItemCell: View {
     var itemTitle: some View {
         Text(item.title)
             .font(.regular17)
-            .foregroundStyle(item.isPurchased ? .slList : .slTextForegroundSecondary)
+            .foregroundStyle(item.isPurchased ? .slShoppingItemPurchased : .slTextForegroundSecondary)
             .lineLimit(1)
             .padding(.top, 8)
     }
@@ -54,7 +58,7 @@ struct ShoppingItemCell: View {
     var itemQuantity: some View {
         Text("\(item.quantity) шт.")
             .font(.regular17)
-            .foregroundStyle(item.isPurchased ? .slList : .slTextForegroundSecondary)
+            .foregroundStyle(item.isPurchased ? .slShoppingItemPurchased : .slTextForegroundSecondary)
             .lineLimit(1)
             .padding(.top, 8)
             .padding(.trailing, 16)
