@@ -19,11 +19,15 @@ struct ShoppingItemCell: View {
                 itemQuantity
             }
             .frame(maxHeight: .infinity)
+            .padding(.leading, 28)
+            .padding(.trailing, 16)
+            .padding(.top, 8)
             
             Rectangle()
                 .frame(height: 1)
                 .foregroundStyle(.slStrokePanel)
         }
+
         .frame(height: 52)
         .listRowSeparator(.hidden)
         .listRowBackground(Color.clear)
@@ -43,8 +47,7 @@ struct ShoppingItemCell: View {
                 .font(.system(size: 22))
         }
         .buttonStyle(.plain)
-        .padding(.top, 8)
-        .padding(.leading, 28)
+        .padding(.trailing, 8)
     }
     
     var itemTitle: some View {
@@ -52,7 +55,6 @@ struct ShoppingItemCell: View {
             .font(.regular17)
             .foregroundStyle(item.isPurchased ? .slShoppingItemPurchased : .slTextForegroundSecondary)
             .lineLimit(1)
-            .padding(.top, 8)
     }
     
     var itemQuantity: some View {
@@ -60,8 +62,6 @@ struct ShoppingItemCell: View {
             .font(.regular17)
             .foregroundStyle(item.isPurchased ? .slShoppingItemPurchased : .slTextForegroundSecondary)
             .lineLimit(1)
-            .padding(.top, 8)
-            .padding(.trailing, 16)
     }
 }
 
