@@ -30,7 +30,7 @@ struct ListItemCell: View {
         .padding(.horizontal, 16)
         .frame(height: 84)
         .background(
-            RoundedRectangle(cornerRadius: 12)
+            RoundedRectangle(cornerRadius: 16)
                 .fill(.slTileBackground)
         )
     }
