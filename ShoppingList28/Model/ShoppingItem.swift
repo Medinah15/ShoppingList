@@ -9,7 +9,7 @@ class ShoppingItem {
     var isPurchased: Bool
     
     init(
-        id: UUID,
+        id: UUID = UUID(),
         title: String,
         quantity: Int,
         isPurchased: Bool
