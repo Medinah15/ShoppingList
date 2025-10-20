@@ -8,50 +8,45 @@
 import SwiftUI
 
 struct OnboardingView: View {
-    var startButton: BaseButton
+    
     @Binding var isOnboardingCompleted: Bool
     
     var body: some View {
         VStack(alignment: .center) {
-            Text("Добро пожаловать!")
-                .font(.regular34)
-                .minimumScaleFactor(0.7)
-                .lineLimit(1)
-                .padding(EdgeInsets(top: 48, leading: 16, bottom: 40, trailing: 16))
-            
-            Image("onboarding")
-                .resizable()
-                .scaledToFit()
-                .padding(.bottom, 40)
-            
             VStack(alignment: .center) {
-            Text("Никогда не забывайте,\nчто нужно купить")
-                .multilineTextAlignment(.center)
-                .font(.semibold22)
-                .padding(.bottom, 12)
-            Text("Создавайте списки\n и не переживайте о покупках")
-                .multilineTextAlignment(.center)
-                .font(.regular17)
-        }
-        .padding(.bottom, 60)
-        
-            BaseButton(title: "Начать", action: { isOnboardingCompleted = true
+                Text("Добро пожаловать!")
+                    .font(.regular34)
+                    .minimumScaleFactor(0.7)
+                    .lineLimit(1)
+                    .padding(EdgeInsets(top: 48, leading: 16, bottom: 40, trailing: 16))
+                
+                Image("onboarding")
+                    .resizable()
+                    .scaledToFit()
+                    .padding(.bottom, 48)
+                
+                VStack(alignment: .center) {
+                    Text("Никогда не забывайте,\nчто нужно купить")
+                        .multilineTextAlignment(.center)
+                        .font(.semibold22)
+                        .padding(.bottom, 12)
+                    Text("Создавайте списки\n и не переживайте о покупках")
+                        .multilineTextAlignment(.center)
+                        .font(.regular17)
+                        .padding(.bottom, 8)
+                }
+                .padding(.bottom, 60)
+                
+                BaseButton(title: "Начать", action: { isOnboardingCompleted = true
+                }
+                )
             }
-            )
+            .padding(.horizontal, 16)
+            .padding(.bottom, 20)
         }
-        .padding(.horizontal, 16)
-        .padding(.bottom, 20)
     }
 }
-
 #Preview {
-    OnboardingView(
-        startButton: BaseButton(
-            title: "Начать",
-            action: {
-                print("Кнопка нажата")
-            }
-        ),
-        isOnboardingCompleted: .constant(false)
+    OnboardingView(isOnboardingCompleted: .constant(false)
     )
 }
