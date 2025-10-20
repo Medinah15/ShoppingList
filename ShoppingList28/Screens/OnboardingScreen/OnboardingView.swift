@@ -24,6 +24,7 @@ struct OnboardingView: View {
                 Image("onboarding")
                     .resizable()
                     .scaledToFit()
+                    .frame(maxWidth: 277)
                     .padding(.bottom, 48)
                 
                 VStack(alignment: .center) {
@@ -38,14 +39,12 @@ struct OnboardingView: View {
                         .foregroundStyle(.slTextForegroundSecondary)
                         .padding(.bottom, 8)
                 }
-                .padding(.bottom, 60)
                 
-                BaseButton(title: "Начать", action: { isOnboardingCompleted = true
-                }
-                )
+                Spacer()
+                
+                BaseButton(title: "Начать", action: { isOnboardingCompleted = true})
             }
-            .padding(.horizontal, 16)
-            .padding(.bottom, 20)
+            .padding(EdgeInsets(top: 40, leading: 16, bottom: 20, trailing: 16))
         }
     }
 }
