@@ -16,6 +16,7 @@ struct OnboardingView: View {
             VStack(alignment: .center) {
                 Text("Добро пожаловать!")
                     .font(.regular34)
+                    .foregroundStyle(.slTextForegroundMain)
                     .minimumScaleFactor(0.7)
                     .lineLimit(1)
                     .padding(EdgeInsets(top: 48, leading: 16, bottom: 40, trailing: 16))
@@ -29,10 +30,12 @@ struct OnboardingView: View {
                     Text("Никогда не забывайте,\nчто нужно купить")
                         .multilineTextAlignment(.center)
                         .font(.semibold22)
+                        .foregroundStyle(.slTextForegroundSecondary)
                         .padding(.bottom, 12)
                     Text("Создавайте списки\n и не переживайте о покупках")
                         .multilineTextAlignment(.center)
                         .font(.regular17)
+                        .foregroundStyle(.slTextForegroundSecondary)
                         .padding(.bottom, 8)
                 }
                 .padding(.bottom, 60)
