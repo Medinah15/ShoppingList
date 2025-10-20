@@ -12,27 +12,26 @@ enum ShoppingItemFormMode {
     }
 }
 
-/// Displays a structured form for creating or editing a shopping list item with fields for item name, quantity, and unit of measurement.
+/// A form view for creating or editing a shopping list item.
 ///
 /// ### Features
-/// - Text field with duplicate name validation.
-/// - Numeric input field allowing integers and decimals.
-/// - Inline validation feedback and dynamic button state.
+/// - Text field with duplicate name validation and inline suggestions.
+/// - Numeric input for quantity (supports decimals).
+/// - Dropdown menu for selecting unit of measurement.
+/// - "Done" button is enabled only when inputs are valid.
 ///
 /// ### Parameters
-/// - `mode`: Defines whether the view is used for creating or editing an item.
-/// - `existingItems`: A list of existing item names used to validate against duplicates.
+/// - `text`, `quantity`, `unit`: Bindings for form inputs.
+/// - `mode`: Create or edit mode.
+/// - `existingItems`: Used for validation and suggestions.
 ///
-/// ### Behavior
-/// - Automatically validates the name and quantity fields.
-/// - Prevents saving until the input is valid.
-/// - Calls `saveItem()` on confirmation and dismisses itself using the environment’s `dismiss()`.
+/// Suggestions appear if the item name partially matches existing ones.
 struct ShoppingItemFormView: View {
     @Environment(\.dismiss) var dismiss
     
-    @State private var text: String = ""
-    @State private var quantity: String = ""
-    @State private var unit: String = "шт"
+    @Binding var text: String
+    @Binding var quantity: String
+    @Binding var unit: String
     @State private var hasValidationError = false
     
     let mode: ShoppingItemFormMode
@@ -194,6 +193,9 @@ struct ShoppingItemFormView: View {
 
 // MARK: - Previews
 struct ShoppingItemFormPreview: View {
+    @State var text: String = ""
+    @State var quantity: String = ""
+    @State var unit: String = "шт"
     var mode: ShoppingItemFormMode
     var existingItems: [String]
     
@@ -204,6 +206,9 @@ struct ShoppingItemFormPreview: View {
             
             VStack(spacing: 8) {
                 ShoppingItemFormView(
+                    text: $text,
+                    quantity: $quantity,
+                    unit: $unit,
                     mode: mode,
                     existingItems: existingItems
                 )
