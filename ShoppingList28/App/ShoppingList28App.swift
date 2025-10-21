@@ -6,12 +6,19 @@
 //
 
 import SwiftUI
+import Combine
 
 @main
 struct ShoppingList28App: App {
+    @StateObject private var appState = AppState()
+    
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            if appState.isOnboardingCompleted {
+                ContentView()
+            } else {
+                OnboardingView(isOnboardingCompleted: $appState.isOnboardingCompleted)
+            }
         }
     }
 }
