@@ -51,12 +51,20 @@ struct MyListsView: View {
     }
     
     private var emptyState: some View {
-        VStack {
-            MyListsEmptyPlaceholder()
-                .padding(.top, 101)
-                .padding(.bottom, 168)
+        GeometryReader { proxy in
+            VStack {
+                Spacer(minLength: 0)
+                
+                MyListsEmptyPlaceholder()
+                    .frame(maxWidth: min(proxy.size.width * 0.9, 360))
+                    .padding(.horizontal, 16)
+                
+                Spacer(minLength: 150)
+            }
+            .frame(width: proxy.size.width, height: proxy.size.height, alignment: .center)
         }
     }
+    
     private var contentList: some View {
         List {
             ForEach(lists) { item in
@@ -64,6 +72,27 @@ struct MyListsView: View {
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
+                
+                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                        Button(role: .destructive) {
+                        } label: {
+                            Image(systemName: "trash")
+                                .tint(.slSystemRed)
+                        }
+                        
+                        Button {
+                        } label: {
+                            Image(systemName: "plus.square.on.square")
+                                .symbolRenderingMode(.palette)
+                                .tint(.slSystemOrange)
+                        }
+                        
+                        Button {
+                        } label: {
+                            Image(systemName: "square.and.pencil")
+                        }
+                        .tint(. slSystemGrey)
+                    }
             }
         }
         .listStyle(.plain)
