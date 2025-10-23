@@ -44,6 +44,7 @@ struct MyListsView: View {
         }
         .safeAreaInset(edge: .bottom) {
             BaseButton(title: "Создать список", isActive: true) {
+                // TODO: Навигация на экран создания списка (ListCreationView)
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 20)
@@ -88,6 +89,7 @@ struct MyListsView: View {
                         }
                         
                         Button {
+                            // TODO: Навигация на экран редактирования списка (ListEditView)
                         } label: {
                             Image(systemName: "square.and.pencil")
                         }
