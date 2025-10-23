@@ -6,21 +6,25 @@
 //
 
 import SwiftUI
-import Combine
 
 @main
 struct ShoppingList28App: App {
     @StateObject private var appState = AppState()
-    
+    @AppStorage("appTheme") private var appThemeRaw: String = AppTheme.system.rawValue
+
+    private var appTheme: AppTheme { AppTheme(rawValue: appThemeRaw) ?? .system }
+
     var body: some Scene {
         WindowGroup {
-            if appState.isOnboardingCompleted {
-                ContentView()
-                    .environmentObject(appState)
-            } else {
-                OnboardingView(isOnboardingCompleted: $appState.isOnboardingCompleted)
-                    .environmentObject(appState) 
+            Group {
+                if appState.isOnboardingCompleted {
+                    ContentView()
+                } else {
+                    OnboardingView(isOnboardingCompleted: $appState.isOnboardingCompleted)
+                }
             }
+            // ВАЖНО: именно здесь перекрашиваем всё приложение
+            .preferredColorScheme(appTheme.colorScheme)
         }
     }
 }

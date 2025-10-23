@@ -8,22 +8,23 @@ import SwiftUI
 
 struct MyListsView: View {
     @State private var lists: [ListItem]
-    @EnvironmentObject var appState: AppState
-    @State private var isThemeMenuExpanded = false
+    @AppStorage("appTheme") private var appThemeRaw: String = AppTheme.system.rawValue
+    private var appTheme: AppTheme {
+        get { AppTheme(rawValue: appThemeRaw) ?? .system }
+        set { appThemeRaw = newValue.rawValue }
+    }
+
     init(lists: [ListItem] = []) {
         _lists = State(initialValue: lists)
     }
-    
+
     var body: some View {
         ZStack {
             Color.slBackground.ignoresSafeArea()
-            
-            if lists.isEmpty {
-                emptyState
-            } else {
-                contentList
-            }
+
+            if lists.isEmpty { emptyState } else { contentList }
         }
+        .preferredColorScheme(appTheme.colorScheme)   
         .toolbar(.hidden, for: .navigationBar)
         .safeAreaInset(edge: .top, spacing: 0) {
             HStack {
@@ -31,46 +32,22 @@ struct MyListsView: View {
                     .font(.semibold28)
                     .foregroundStyle(.slTextForegroundMainInverted)
                 Spacer()
+
+                // Контекстное меню
                 Menu {
                     Menu {
-                        ForEach(AppState.Theme.allCases, id: \.self) { theme in
-                            Button(action: {
-                                appState.selectedTheme = theme
-                                isThemeMenuExpanded = false
-                            }) {
-                                HStack {
-                                    Text(theme.displayName)
-                                    if appState.selectedTheme == theme {
-                                        Image(systemName: "checkmark")
-                                    }
-                                }
+                        Picker("Тема", selection: $appThemeRaw) {
+                            ForEach(AppTheme.allCases) { theme in
+                                Text(theme.title).tag(theme.rawValue)    // ВАЖНО: tag = rawValue
                             }
                         }
                     } label: {
-                        HStack {
-                            Image(systemName: appState.selectedTheme == .dark ? "moonphase.first.quarter" : "moonphase.last.quarter")
-                                .background(Color.clear)
-                            Text("Установить тему")
-                            Spacer()
-                            Image(systemName: isThemeMenuExpanded ? "chevron.down" : "chevron.left")
-                        }
+                        Label("Установить тему", systemImage: "circle.righthalf.filled")
                     }
-                    .onTapGesture {
-                        withAnimation(.easeInOut(duration: 0.2)) {
-                            isThemeMenuExpanded.toggle()
-                        }
-                    }
+                    .foregroundStyle(.slTextForegroundMainInverted)
                     
-                    Divider()
-                    
-                    // Сортировка по алфавиту
-                    Button(action: {
-                        // TODO: Реализовать сортировку по алфавиту
-                    }) {
-                        HStack {
-                            Image(systemName: "arrow.up.arrow.down")
-                            Text("Сортировать по алфавиту")
-                        }
+                    Button { /* сортировка */ } label: {
+                        Label("Сортировать по Алфавиту", systemImage: "arrow.up.arrow.down")
                     }
                 } label: {
                     Image(systemName: "ellipsis.circle")
@@ -87,7 +64,6 @@ struct MyListsView: View {
             BaseButton(title: "Создать список", isActive: true) {
                 // TODO: Навигация на экран создания списка (ListCreationView)
             }
-            .preferredColorScheme(appState.selectedTheme.colorScheme)
             .padding(.horizontal, 16)
             .padding(.bottom, 20)
         }
@@ -148,10 +124,10 @@ struct MyListsView: View {
 
 #Preview("Empty") {
     MyListsView(lists: [])
-        .environmentObject(AppState()) 
+        
 }
 
 #Preview("Data") {
     MyListsView(lists: ListItem.mockList)
-        .environmentObject(AppState())
+        
 }
