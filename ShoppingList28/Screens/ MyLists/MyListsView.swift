@@ -49,6 +49,7 @@ struct MyListsView: View {
                     } label: {
                         HStack {
                             Image(systemName: appState.selectedTheme == .dark ? "moonphase.first.quarter" : "moonphase.last.quarter")
+                                .background(Color.clear)
                             Text("Установить тему")
                             Spacer()
                             Image(systemName: isThemeMenuExpanded ? "chevron.down" : "chevron.left")
