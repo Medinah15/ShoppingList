@@ -8,8 +8,8 @@ import SwiftUI
 
 struct MyListsView: View {
     @State private var lists: [ListItem]
-    @StateObject private var appstate = AppState()
-    
+    @StateObject private var appState = AppState()
+    @State private var isThemeMenuExpanded = false
     init(lists: [ListItem] = []) {
         _lists = State(initialValue: lists)
     }
@@ -31,12 +31,51 @@ struct MyListsView: View {
                     .font(.semibold28)
                     .foregroundStyle(.slTextForegroundMainInverted)
                 Spacer()
-                Button(action: {
-                }, label: {
+                Menu {
+                    Menu {
+                        ForEach(AppState.Theme.allCases, id: \.self) { theme in
+                            Button(action: {
+                                appState.selectedTheme = theme
+                                isThemeMenuExpanded = false
+                            }) {
+                                HStack {
+                                    Text(theme.displayName)
+                                    if appState.selectedTheme == theme {
+                                        Image(systemName: "checkmark")
+                                    }
+                                }
+                            }
+                        }
+                    } label: {
+                        HStack {
+                            Image(systemName: "moonphase.first.quarter.inverse")
+                            Text("Установить тему")
+                            Spacer()
+                            Image(systemName: isThemeMenuExpanded ? "chevron.down" : "chevron.left")
+                        }
+                    }
+                    .onTapGesture {
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            isThemeMenuExpanded.toggle()
+                        }
+                    }
+                    
+                    Divider()
+                    
+                    // Сортировка по алфавиту
+                    Button(action: {
+                        // TODO: Реализовать сортировку по алфавиту
+                    }) {
+                        HStack {
+                            Image(systemName: "arrow.up.arrow.down")
+                            Text("Сортировать по алфавиту")
+                        }
+                    }
+                } label: {
                     Image(systemName: "ellipsis.circle")
                         .font(.system(size: 24))
                         .foregroundStyle(.slTextForegroundMainInverted)
-                })
+                }
             }
             .padding(.top, 5)
             .padding(.leading, 16)
