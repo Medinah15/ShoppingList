@@ -77,13 +77,13 @@ struct MyListsView: View {
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                         Button(role: .destructive) {
                         } label: {
-                            Image(systemName: "trash")
+                            Image("trash")
                                 .tint(.slSystemRed)
                         }
                         
                         Button {
                         } label: {
-                            Image(systemName: "plus.square.on.square")
+                            Image("plus.square.on.square")
                                 .symbolRenderingMode(.palette)
                                 .tint(.slSystemOrange)
                         }
