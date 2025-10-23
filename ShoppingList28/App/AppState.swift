@@ -16,7 +16,7 @@ final class AppState: ObservableObject {
         var displayName: String {
             switch self {
             case .light: return "Светлая"
-            case .dark: return "Тёмая"
+            case .dark: return "Тёмная"
             case .system: return "Системная"
             }
         }
