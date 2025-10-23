@@ -8,6 +8,7 @@ import SwiftUI
 
 struct MyListsView: View {
     @State private var lists: [ListItem]
+    @StateObject private var appstate = AppState()
     
     init(lists: [ListItem] = []) {
         _lists = State(initialValue: lists)
