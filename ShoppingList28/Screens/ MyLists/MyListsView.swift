@@ -8,7 +8,7 @@ import SwiftUI
 
 struct MyListsView: View {
     @State private var lists: [ListItem]
-    @StateObject private var appState = AppState()
+    @EnvironmentObject var appState: AppState
     @State private var isThemeMenuExpanded = false
     init(lists: [ListItem] = []) {
         _lists = State(initialValue: lists)
@@ -48,7 +48,7 @@ struct MyListsView: View {
                         }
                     } label: {
                         HStack {
-                            Image(systemName: "moonphase.first.quarter.inverse")
+                            Image(systemName: appState.selectedTheme == .dark ? "moonphase.first.quarter" : "moonphase.last.quarter")
                             Text("Установить тему")
                             Spacer()
                             Image(systemName: isThemeMenuExpanded ? "chevron.down" : "chevron.left")
@@ -86,6 +86,7 @@ struct MyListsView: View {
             BaseButton(title: "Создать список", isActive: true) {
                 // TODO: Навигация на экран создания списка (ListCreationView)
             }
+            .preferredColorScheme(appState.selectedTheme.colorScheme)
             .padding(.horizontal, 16)
             .padding(.bottom, 20)
         }
@@ -146,20 +147,10 @@ struct MyListsView: View {
 
 #Preview("Empty") {
     MyListsView(lists: [])
-        .preferredColorScheme(.light)
-}
-
-#Preview("Empty • Dark") {
-    MyListsView(lists: [])
-        .preferredColorScheme(.dark)
+        .environmentObject(AppState()) 
 }
 
 #Preview("Data") {
     MyListsView(lists: ListItem.mockList)
-        .preferredColorScheme(.light)
-}
-
-#Preview("Data • Dark") {
-    MyListsView(lists: ListItem.mockList)
-        .preferredColorScheme(.dark)
+        .environmentObject(AppState())
 }

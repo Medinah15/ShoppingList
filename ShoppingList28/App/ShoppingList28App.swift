@@ -16,8 +16,10 @@ struct ShoppingList28App: App {
         WindowGroup {
             if appState.isOnboardingCompleted {
                 ContentView()
+                    .environmentObject(appState)
             } else {
                 OnboardingView(isOnboardingCompleted: $appState.isOnboardingCompleted)
+                    .environmentObject(appState) 
             }
         }
     }
