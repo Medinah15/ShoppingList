@@ -20,6 +20,8 @@ struct BaseTextField: View {
     @State private var showError = false
     @FocusState private var isFocused: Bool
     
+    var onValidationChange: ((Bool) -> Void)?
+    
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             inputField
@@ -99,9 +101,12 @@ struct BaseTextField: View {
     private func validateInput(_ value: String) {
         if value.isEmpty {
             showError = false
+            onValidationChange?(false)
         } else {
             let trimmed = value.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
-            showError = existingItems.contains { $0.lowercased().trimmingCharacters(in: .whitespacesAndNewlines) == trimmed }
+            let isError = existingItems.contains { $0.lowercased().trimmingCharacters(in: .whitespacesAndNewlines) == trimmed }
+            showError = isError
+            onValidationChange?(isError)
         }
     }
 }
