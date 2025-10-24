@@ -1,12 +1,4 @@
 import SwiftUI
-
-/// Displays a single shopping list item with a checkbox, title, and quantity.
-///
-/// Accepts:
-/// - `item`: a binding to a model representing a shopping list entry (`ShoppingItem`)
-///
-/// Behavior:
-/// - toggles `isPurchased` when the checkbox is tapped
 struct ShoppingItemCell: View {
     @Binding var item: ShoppingItem
     
@@ -27,7 +19,7 @@ struct ShoppingItemCell: View {
                 .frame(height: 1)
                 .foregroundStyle(.slStrokePanel)
         }
-
+        
         .frame(height: 52)
         .listRowSeparator(.hidden)
         .listRowBackground(Color.clear)

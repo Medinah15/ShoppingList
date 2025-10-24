@@ -11,9 +11,9 @@ enum AppTheme: String, CaseIterable, Identifiable {
     case system
     case light
     case dark
-
+    
     var id: String { rawValue }
-
+    
     var title: String {
         switch self {
         case .system: return "Системная"
@@ -21,8 +21,7 @@ enum AppTheme: String, CaseIterable, Identifiable {
         case .dark:   return "Тёмная"
         }
     }
-
-    /// Для .preferredColorScheme на корневом вью
+    
     var colorScheme: ColorScheme? {
         switch self {
         case .system: return nil
@@ -31,4 +30,3 @@ enum AppTheme: String, CaseIterable, Identifiable {
         }
     }
 }
-

@@ -30,7 +30,6 @@ struct BaseTextField: View {
         .animation(.easeInOut, value: showError)
     }
     
-    // MARK: - Subviews
     private var inputField: some View {
         TextField("", text: $text,
                   prompt: Text(placeholder).foregroundStyle(.slHint)

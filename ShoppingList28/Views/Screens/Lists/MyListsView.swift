@@ -13,15 +13,15 @@ struct MyListsView: View {
         get { AppTheme(rawValue: appThemeRaw) ?? .system }
         set { appThemeRaw = newValue.rawValue }
     }
-
+    
     init(lists: [ListItem] = []) {
         _lists = State(initialValue: lists)
     }
-
+    
     var body: some View {
         ZStack {
             Color.slBackground.ignoresSafeArea()
-
+            
             if lists.isEmpty { emptyState } else { contentList }
         }
         .preferredColorScheme(appTheme.colorScheme)   
@@ -32,13 +32,12 @@ struct MyListsView: View {
                     .font(.semibold28)
                     .foregroundStyle(.slTextForegroundMainInverted)
                 Spacer()
-
-                // Контекстное меню
+                
                 Menu {
                     Menu {
                         Picker("Тема", selection: $appThemeRaw) {
                             ForEach(AppTheme.allCases) { theme in
-                                Text(theme.title).tag(theme.rawValue)    // ВАЖНО: tag = rawValue
+                                Text(theme.title).tag(theme.rawValue)   
                             }
                         }
                     } label: {
@@ -62,7 +61,6 @@ struct MyListsView: View {
         }
         .safeAreaInset(edge: .bottom) {
             BaseButton(title: "Создать список", isActive: true) {
-                // TODO: Навигация на экран создания списка (ListCreationView)
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 20)
@@ -107,7 +105,6 @@ struct MyListsView: View {
                         }
                         
                         Button {
-                            // TODO: Навигация на экран редактирования списка (ListEditView)
                         } label: {
                             Image(systemName: "square.and.pencil")
                         }
@@ -124,10 +121,10 @@ struct MyListsView: View {
 
 #Preview("Empty") {
     MyListsView(lists: [])
-        
+    
 }
 
 #Preview("Data") {
     MyListsView(lists: ListItem.mockList)
-        
+    
 }

@@ -59,7 +59,7 @@ struct ShoppingItemListView: View {
             }
         }
     }
-    // MARK: - Header
+    
     private var header: some View {
         HStack(spacing: 12) {
             Button { /* back */ } label: { Image(systemName: "chevron.left") }
@@ -81,7 +81,6 @@ struct ShoppingItemListView: View {
         .background(Color.slBackground)
     }
     
-    // MARK: - Search
     private var searchField: some View {
         HStack(spacing: 8) {
             Image(systemName: "magnifyingglass")
@@ -101,14 +100,12 @@ struct ShoppingItemListView: View {
         .background(Color.slBackground)
     }
     
-    // MARK: - Filtering
     private var filteredIndices: [Int] {
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         if query.isEmpty { return Array(items.indices) }
         return items.indices.filter { items[$0].title.lowercased().contains(query) }
     }
     
-    // MARK: - Actions
     private func addItem() {
         items.append(ShoppingItem(title: "Новый товар", quantity: 1, isPurchased: false))
     }

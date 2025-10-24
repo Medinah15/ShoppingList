@@ -1,15 +1,7 @@
 import SwiftUI
 
-/// Displays a grid of selectable icons.
-///
-/// Accepts:
-/// - `selectedColor`: color used to highlight the selected icon (`Color?`)
-///
-/// Outputs:
-/// - the name of the selected icon via the `selectedIcon` binding
 struct IconSelectionTile: View {
     @Binding var selectedIcon: String?
-    @State private var selectedIndex: Int?
     var selectedColor: Color?
     
     private let categoryIcons = [
@@ -31,21 +23,21 @@ struct IconSelectionTile: View {
         )
     }
     
-    var titleSection: some View {
+    private var titleSection: some View {
         Text("Выберите дизайн")
             .font(.regular16)
             .foregroundStyle(.slTextForegroundSecondary)
             .padding([.horizontal, .top], 12)
     }
     
-    var iconSelectionSection: some View {
+    private var iconSelectionSection: some View {
         Grid(horizontalSpacing: 8, verticalSpacing: 12) {
-            ForEach(0..<3) { index in
+            ForEach(0..<3) { row in
                 GridRow {
-                    ForEach(0..<6) { column in
-                        let itemIndex = index * 6 + column
-                        if itemIndex < categoryIcons.count {
-                            iconCell(for: itemIndex)
+                    ForEach(0..<6) { col in
+                        let idx = row * 6 + col
+                        if idx < categoryIcons.count {
+                            iconCell(for: idx)
                         }
                     }
                 }
@@ -56,19 +48,16 @@ struct IconSelectionTile: View {
     
     @ViewBuilder
     private func iconCell(for index: Int) -> some View {
+        let name = categoryIcons[index]
+        let isSelected = (selectedIcon == name)
+        
         CategoryIconCell(
-            imageName: categoryIcons[index],
-            isSelected: selectedIndex == index,
+            imageName: name,
+            isSelected: isSelected,
             selectionColor: selectedColor
         )
         .onTapGesture {
-            if selectedIndex == index {
-                selectedIndex = nil
-                selectedIcon = nil
-            } else {
-                selectedIndex = index
-                selectedIcon = categoryIcons[index]
-            }
+            selectedIcon = (selectedIcon == name) ? nil : name
         }
     }
 }

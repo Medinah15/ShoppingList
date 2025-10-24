@@ -12,20 +12,6 @@ enum ShoppingItemFormMode {
     }
 }
 
-/// A form view for creating or editing a shopping list item.
-///
-/// ### Features
-/// - Text field with duplicate name validation and inline suggestions.
-/// - Numeric input for quantity (supports decimals).
-/// - Dropdown menu for selecting unit of measurement.
-/// - "Done" button is enabled only when inputs are valid.
-///
-/// ### Parameters
-/// - `text`, `quantity`, `unit`: Bindings for form inputs.
-/// - `mode`: Create or edit mode.
-/// - `existingItems`: Used for validation and suggestions.
-///
-/// Suggestions appear if the item name partially matches existing ones.
 struct ShoppingItemFormView: View {
     @Environment(\.dismiss) var dismiss
     
@@ -187,11 +173,10 @@ struct ShoppingItemFormView: View {
     }
     
     private func saveItem() {
-        print("Item saved.") // TODO: implement saving to DB
+        print("Item saved.")
     }
 }
 
-// MARK: - Previews
 struct ShoppingItemFormPreview: View {
     @State var text: String = ""
     @State var quantity: String = ""
