@@ -10,7 +10,7 @@ import Foundation
 enum ShoppingItemFormMode {
     case create
     case edit
-
+    
     var title: String {
         switch self {
         case .create: return "Создание товара"

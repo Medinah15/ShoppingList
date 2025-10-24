@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct ShoppingItemListView: View {
+    @EnvironmentObject private var router: AppRouter
     @StateObject private var viewModel: ShoppingItemListViewModel
     
     init(items: [ShoppingItem] = [], navTitle: String = "Новый год") {
@@ -17,7 +18,6 @@ struct ShoppingItemListView: View {
     var body: some View {
         ZStack {
             Color.slBackground.ignoresSafeArea()
-            
             if viewModel.items.isEmpty { emptyState } else { contentList }
         }
         .tint(.slTurquoise)
@@ -31,16 +31,18 @@ struct ShoppingItemListView: View {
         }
         .safeAreaInset(edge: .bottom) {
             BaseButton(title: "Добавить товар", isActive: true) {
-                viewModel.addItem()
+                presentCreateItem()
             }
             .padding(.horizontal, 16)
             .padding(.top, 8)
             .padding(.bottom, 20)
             .background(Color.slBackground)
         }
-        .alert("Удаление товара",
-               isPresented: $viewModel.isShowingDeleteAlert,
-               presenting: viewModel.pendingDeleteIndex) { idx in
+        .alert(
+            "Удаление товара",
+            isPresented: $viewModel.isShowingDeleteAlert,
+            presenting: viewModel.pendingDeleteIndex
+        ) { idx in
             Button("Отменить", role: .cancel) {}
             Button("Удалить", role: .destructive) {
                 viewModel.confirmDelete(at: idx)
@@ -54,11 +56,22 @@ struct ShoppingItemListView: View {
         } message: {
             Text("Вы действительно хотите\n удалить все купленные товары?")
         }
+        .onAppear {
+            router.onItemFormSubmit = { newItem in
+                viewModel.items.append(newItem)
+            }
+            router.onItemFormUpdate = { index, newTitle, newQty, newUnit in
+                guard viewModel.items.indices.contains(index) else { return }
+                viewModel.items[index].title = newTitle
+                viewModel.items[index].quantity = newQty
+                viewModel.items[index].unit = newUnit
+            }
+        }
     }
     
     private var header: some View {
         HStack(spacing: 18) {
-            Button { /* back */ } label: {
+            Button { router.pop() } label: {
                 Image(systemName: "chevron.left")
             }
             .frame(width: 8, height: 16)
@@ -71,22 +84,15 @@ struct ShoppingItemListView: View {
             Spacer()
             
             Menu {
-                Button {
-                    viewModel.sortAlphabetically()
-                } label: {
+                Button { viewModel.sortAlphabetically() } label: {
                     Label("Сортировать по Алфавиту", systemImage: "arrow.up.arrow.down")
                 }
-                
                 ShareLink(item: viewModel.exportText) {
                     Label("Поделиться", systemImage: "square.and.arrow.up")
                 }
-                
-                Button {
-                    viewModel.uncheckAllItems()
-                } label: {
+                Button { viewModel.uncheckAllItems() } label: {
                     Label("Снять отметки со всех товаров", systemImage: "arrow.2.circlepath")
                 }
-                
                 Button(role: .destructive) {
                     viewModel.isShowingBulkDeleteConfirm = true
                 } label: {
@@ -124,13 +130,11 @@ struct ShoppingItemListView: View {
     
     private var emptyState: some View {
         GeometryReader { proxy in
-            VStack {
+            VStack(spacing: 16) {
                 Spacer(minLength: 0)
-                
                 ItemsListEmptyPlaceholder()
                     .frame(maxWidth: min(proxy.size.width * 0.9, 360))
                     .padding(.horizontal, 16)
-                
                 Spacer(minLength: 100)
             }
             .frame(width: proxy.size.width, height: proxy.size.height, alignment: .center)
@@ -145,15 +149,22 @@ struct ShoppingItemListView: View {
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                        Button(role: .destructive) {
+                        
+                        Button {
                             viewModel.requestDelete(at: idx)
                         } label: {
                             Image("trash")
-                                .tint(.slSystemRed)
                         }
+                        .tint(.slSystemRed)
                         
                         Button {
-                            viewModel.editItem(at: idx)
+                            router.tempEditingItem = viewModel.items[idx]
+                            router.present(
+                                .itemFormEdit(
+                                    existing: viewModel.items.map { $0.title },
+                                    index: idx
+                                )
+                            )
                         } label: {
                             Image(systemName: "square.and.pencil")
                         }
@@ -166,32 +177,9 @@ struct ShoppingItemListView: View {
         .listRowSpacing(12)
         .padding(.top, 10)
     }
-}
-
-#Preview("Empty – Light") {
-    ShoppingItemListView(items: [])
-        .preferredColorScheme(.light)
-}
-
-#Preview("Empty – Dark") {
-    ShoppingItemListView(items: [])
-        .preferredColorScheme(.dark)
-}
-
-#Preview("Data - Light ") {
-    ShoppingItemListView(items: [
-        ShoppingItem(title: "текст", quantity: 2, isPurchased: false),
-        ShoppingItem(title: "текст", quantity: 2, isPurchased: false),
-        ShoppingItem(title: "Чайник", quantity: 2, isPurchased: true)
-    ])
-    .preferredColorScheme(.light)
-}
-
-#Preview("Data - Dark") {
-    ShoppingItemListView(items: [
-        ShoppingItem(title: "текст", quantity: 2, isPurchased: false),
-        ShoppingItem(title: "текст", quantity: 2, isPurchased: false),
-        ShoppingItem(title: "Чайник", quantity: 2, isPurchased: true)
-    ])
-    .preferredColorScheme(.dark)
+    
+    private func presentCreateItem() {
+        let existing = viewModel.items.map { $0.title }
+        router.present(.itemFormCreate(existing: existing))
+    }
 }

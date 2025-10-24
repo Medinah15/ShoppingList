@@ -6,13 +6,42 @@
 //
 import SwiftUI
 
-struct ListItem: Identifiable {
-    let id = UUID()
+struct ListItem: Identifiable, Hashable, Equatable {
+    let id: UUID
     let title: String
     let color: Color
     let iconName: String
     let completed: Int
     let total: Int
+    
+    init(
+        id: UUID = UUID(),
+        title: String,
+        color: Color,
+        iconName: String,
+        completed: Int,
+        total: Int
+    ) {
+        self.id = id
+        self.title = title
+        self.color = color
+        self.iconName = iconName
+        self.completed = completed
+        self.total = total
+    }
+    
+    static func == (lhs: ListItem, rhs: ListItem) -> Bool {
+        return lhs.id == rhs.id &&
+        lhs.title == rhs.title &&
+        lhs.color == rhs.color &&
+        lhs.iconName == rhs.iconName &&
+        lhs.completed == rhs.completed &&
+        rhs.total == lhs.total
+    }
+    
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(id)
+    }
 }
 
 extension ListItem {

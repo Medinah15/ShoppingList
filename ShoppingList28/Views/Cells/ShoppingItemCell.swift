@@ -50,7 +50,7 @@ struct ShoppingItemCell: View {
     }
     
     var itemQuantity: some View {
-        Text("\(item.quantity) шт.")
+        Text("\(item.quantity) \(item.unit)") 
             .font(.regular17)
             .foregroundStyle(item.isPurchased ? .slShoppingItemPurchased : .slTextForegroundSecondary)
             .lineLimit(1)

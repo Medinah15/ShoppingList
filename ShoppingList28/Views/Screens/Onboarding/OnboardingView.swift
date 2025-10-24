@@ -15,7 +15,7 @@ struct OnboardingView: View {
             VStack(alignment: .center) {
                 Text("Добро пожаловать!")
                     .font(.regular34)
-                    .foregroundStyle(.slTextForegroundMain)
+                    .foregroundStyle(.slTextForegroundMainInverted)
                     .minimumScaleFactor(0.7)
                     .lineLimit(1)
                     .padding(EdgeInsets(top: 48, leading: 16, bottom: 40, trailing: 16))
@@ -43,7 +43,7 @@ struct OnboardingView: View {
                 
                 BaseButton(title: "Начать", action: { isOnboardingCompleted = true})
             }
-            .padding(EdgeInsets(top: 40, leading: 16, bottom: 20, trailing: 16))
+            .padding(EdgeInsets(top: 30, leading: 16, bottom: 20, trailing: 16))
         }
     }
 }

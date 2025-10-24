@@ -29,13 +29,14 @@ final class ListEditorViewModel: ObservableObject {
     @Published var titleText: String = ""
     @Published var selectedColor: Color?
     @Published var selectedIcon: String?
-    @Published var hasValidationError: Bool = false  
+    @Published var hasValidationError: Bool = false
     @Published private(set) var navTitle: String
     @Published private(set) var ctaTitle: String
     @Published private(set) var isCTAEnabled: Bool = false
     
     let mode: Mode
-    private let existingListTitles: [String]
+    
+    let existingListTitles: [String]
     
     var onSubmit: ((_ title: String, _ color: Color, _ icon: String) -> Void)?
     

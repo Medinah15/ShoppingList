@@ -32,42 +32,23 @@ final class ShoppingItemListViewModel: ObservableObject {
     var exportText: String {
         items.map { item in
             let mark = item.isPurchased ? "✓" : "◻︎"
-            return "\(mark) \(item.title) — \(item.quantity) шт."
+            return "\(mark) \(item.title) — \(item.quantity) \(item.unit)"
         }
         .joined(separator: "\n")
     }
     
-    func requestDelete(at index: Int) {
-        pendingDeleteIndex = index
-        isShowingDeleteAlert = true
-    }
-    
-    func confirmDelete(at index: Int) {
-        deleteItem(at: index)
-    }
-    
-    func deleteItem(at index: Int) {
-        guard items.indices.contains(index) else { return }
-        items.remove(at: index)
-    }
+    func requestDelete(at index: Int) { pendingDeleteIndex = index; isShowingDeleteAlert = true }
+    func confirmDelete(at index: Int) { deleteItem(at: index) }
+    func deleteItem(at index: Int) { guard items.indices.contains(index) else { return }; items.remove(at: index) }
     
     func addItem() {
-        items.append(ShoppingItem(title: "Новый товар", quantity: 1, isPurchased: false))
-    }
-    
-    func editItem(at index: Int) {
-        // TODO: роутинг на экран редактирования
+        items.append(ShoppingItem(title: "Новый товар", quantity: 1, isPurchased: false, unit: "шт"))
     }
     
     func sortAlphabetically() {
         items.sort { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
     }
     
-    func uncheckAllItems() {
-        for item in items.indices { items[item].isPurchased = false }
-    }
-    
-    func deletePurchasedItems() {
-        items.removeAll { $0.isPurchased }
-    }
+    func uncheckAllItems() { for item in items.indices { items[item].isPurchased = false } }
+    func deletePurchasedItems() { items.removeAll { $0.isPurchased } }
 }

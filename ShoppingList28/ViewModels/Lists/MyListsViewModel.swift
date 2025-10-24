@@ -38,17 +38,13 @@ final class MyListsViewModel: ObservableObject {
         guard lists.indices.contains(index) else { return }
         let src = lists[index]
         let copy = ListItem(
-            title: uniqueTitle(basedOn: src.title),
+            title: src.title, 
             color: src.color,
             iconName: src.iconName,
             completed: src.completed,
             total: src.total
         )
         lists.insert(copy, at: index + 1)
-    }
-    
-    func edit(at index: Int) {
-        // TODO: открыть экран редактирования списка (роутинг/координатор)
     }
     
     private func uniqueTitle(basedOn title: String) -> String {

@@ -8,8 +8,8 @@
 import SwiftUI
 
 struct MyListsView: View {
+    @EnvironmentObject private var router: AppRouter
     @StateObject private var viewModel: MyListsViewModel
-    
     @AppStorage("appTheme") private var appThemeRaw: String = AppTheme.system.rawValue
     private var appTheme: AppTheme {
         get { AppTheme(rawValue: appThemeRaw) ?? .system }
@@ -25,6 +25,29 @@ struct MyListsView: View {
             Color.slBackground.ignoresSafeArea()
             if viewModel.lists.isEmpty { emptyState } else { contentList }
         }
+        .onAppear {
+            router.existingListTitles = viewModel.lists.map { $0.title }
+            router.onListEditorSubmit = { newItem in
+                viewModel.lists.append(newItem)
+                router.existingListTitles = viewModel.lists.map { $0.title }
+            }
+            
+            router.onListEditorUpdate = { id, newTitle, newColor, newIcon in
+                if let idx = viewModel.lists.firstIndex(where: { $0.id == id }) {
+                    let old = viewModel.lists[idx]
+                    let updated = ListItem(
+                        id: old.id,
+                        title: newTitle,
+                        color: newColor,
+                        iconName: newIcon,
+                        completed: old.completed,
+                        total: old.total
+                    )
+                    viewModel.lists[idx] = updated
+                    router.existingListTitles = viewModel.lists.map { $0.title }
+                }
+            }
+        }
         .preferredColorScheme(appTheme.colorScheme)
         .tint(.slTurquoise)
         .toolbar(.hidden, for: .navigationBar)
@@ -38,6 +61,7 @@ struct MyListsView: View {
             Button("Отменить", role: .cancel) {}
             Button("Удалить", role: .destructive) {
                 viewModel.deleteList(at: idx)
+                router.existingListTitles = viewModel.lists.map { $0.title }
             }
         } message: { _ in
             Text("Вы действительно хотите удалить\n список?")
@@ -82,6 +106,8 @@ struct MyListsView: View {
     
     private var bottomBar: some View {
         BaseButton(title: "Создать список", isActive: true) {
+            router.existingListTitles = viewModel.lists.map { $0.title }
+            router.push(.listEditorCreate)
         }
         .padding(.horizontal, 16)
         .padding(.bottom, 20)
@@ -105,11 +131,13 @@ struct MyListsView: View {
         List {
             ForEach(viewModel.lists) { item in
                 ListItemCell(item: item)
+                    .contentShape(Rectangle())
+                    .onTapGesture { router.push(.shoppingItems(item)) }
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                        Button(role: .destructive) {
+                        Button {
                             viewModel.requestDelete(for: item.id)
                         } label: {
                             Image("trash").tint(.slSystemRed)
@@ -118,6 +146,7 @@ struct MyListsView: View {
                         Button {
                             if let idx = viewModel.lists.firstIndex(where: { $0.id == item.id }) {
                                 viewModel.duplicate(at: idx)
+                                router.existingListTitles = viewModel.lists.map { $0.title }
                             }
                         } label: {
                             Image("plus.square.on.square")
@@ -126,9 +155,13 @@ struct MyListsView: View {
                         }
                         
                         Button {
-                            if let idx = viewModel.lists.firstIndex(where: { $0.id == item.id }) {
-                                viewModel.edit(at: idx)
-                            }
+                            let titles = viewModel.lists
+                                .map { $0.title }
+                                .filter {
+                                    $0.compare(item.title, options: [.caseInsensitive, .diacriticInsensitive]) != .orderedSame
+                                }
+                            router.existingListTitles = titles
+                            router.push(.listEditorEdit(item))
                         } label: {
                             Image(systemName: "square.and.pencil")
                         }

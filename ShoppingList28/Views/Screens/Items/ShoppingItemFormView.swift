@@ -1,4 +1,3 @@
-// ShoppingItemFormView.swift
 import SwiftUI
 
 struct ShoppingItemFormView: View {
@@ -26,28 +25,37 @@ struct ShoppingItemFormView: View {
     }
     
     var body: some View {
-        VStack(spacing: 20) {
-            header
-            shoppingItemTitleTextField
+        ZStack {
+            Color.slBackground.ignoresSafeArea()
             
-            if !viewModel.suggestions.isEmpty {
-                suggestionList
-            } else {
-                HStack(spacing: 16) {
-                    numberTextField
-                    unitSelector    
+            VStack(spacing: 20) {
+                header
+                shoppingItemTitleTextField
+                
+                if !viewModel.suggestions.isEmpty {
+                    suggestionList
+                } else {
+                    HStack(spacing: 16) {
+                        numberTextField
+                        unitSelector
+                    }
                 }
+                
+                Spacer(minLength: 0)
             }
+            .padding(.horizontal, 16)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
-        .padding(.horizontal, 16)
+        .toolbar(.hidden, for: .navigationBar)
     }
     
     private var header: some View {
         VStack(spacing: 12) {
+            
             RoundedRectangle(cornerRadius: 2.5)
                 .fill(.slLightGray)
                 .frame(width: 36, height: 5)
-                .padding(.top, 4)
+                .padding(.top, 8)
             
             HStack {
                 Button { dismiss() } label: {
@@ -74,6 +82,7 @@ struct ShoppingItemFormView: View {
                 .disabled(!viewModel.isFormValid)
             }
         }
+        .padding(.top, 4)
     }
     
     private var shoppingItemTitleTextField: some View {
@@ -108,8 +117,8 @@ struct ShoppingItemFormView: View {
     private var unitSelector: some View {
         Menu {
             Picker("Ед. изм.", selection: $viewModel.unit) {
-                ForEach(viewModel.allUnits, id: \.self) { unitOption in
-                    Text(unitOption).tag(unitOption)
+                ForEach(viewModel.allUnits, id: \.self) { unit in
+                    Text(unit).tag(unit)
                 }
             }
         } label: {
@@ -117,13 +126,10 @@ struct ShoppingItemFormView: View {
                 Text("Ед.изм.:")
                     .font(.regular17)
                     .foregroundStyle(.slHint)
-                
                 Spacer()
-                
                 Text(viewModel.unit)
                     .font(.regular17)
                     .foregroundStyle(.slTurquoise)
-                
                 Image(systemName: "chevron.up.chevron.down")
                     .font(.system(size: 17, weight: .regular))
                     .foregroundStyle(.slTurquoise)

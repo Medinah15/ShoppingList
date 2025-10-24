@@ -14,10 +14,10 @@ struct ListCreationOrEditingView: View {
         ZStack {
             Color.slBackground.ignoresSafeArea()
             ScrollView {
-                VStack(spacing: 24) {
+                VStack(spacing: 16) {
                     BaseTextField(
                         text: $viewModel.titleText,
-                        existingItems: [],
+                        existingItems: viewModel.existingListTitles,
                         inputType: .list,
                         onValidationChange: { viewModel.hasValidationError = $0 }
                     )
@@ -26,8 +26,11 @@ struct ListCreationOrEditingView: View {
                     }
                     
                     ColorSelectionTile(selectedColor: $viewModel.selectedColor)
-                    IconSelectionTile(selectedIcon: $viewModel.selectedIcon,
-                                      selectedColor: viewModel.selectedColor)
+                    IconSelectionTile(
+                        selectedIcon: $viewModel.selectedIcon,
+                        selectedColor: viewModel.selectedColor
+                    )
+                    
                     Spacer(minLength: 12)
                 }
                 .padding(.horizontal, 16)
@@ -37,13 +40,14 @@ struct ListCreationOrEditingView: View {
         .toolbar(.hidden, for: .navigationBar)
         .safeAreaInset(edge: .top, spacing: 12) { header }
         .safeAreaInset(edge: .bottom) { ctaBar }
+        .onAppear {
+            viewModel.validateDuplicate(viewModel.titleText)
+        }
     }
     
     private var header: some View {
         HStack {
-            Button {
-                dismiss()
-            } label: {
+            Button { dismiss() } label: {
                 Image(systemName: "chevron.left")
                     .foregroundStyle(.slTextForegroundMainInverted)
             }
@@ -60,6 +64,7 @@ struct ListCreationOrEditingView: View {
     
     private var ctaBar: some View {
         BaseButton(title: viewModel.ctaTitle, isActive: viewModel.isCTAEnabled) {
+            guard viewModel.isCTAEnabled else { return }
             viewModel.submit()
             dismiss()
         }
@@ -84,7 +89,7 @@ struct ListCreationOrEditingView: View {
     ListCreationOrEditingView(
         viewModel: ListEditorViewModel(
             mode: .edit(.newYear),
-            existingListTitles: ["Новый год", "Кошке", "Вечеринка малого"],
+            existingListTitles: ["Кошке", "Вечеринка малого"],
             onSubmit: { print("Edit:", $0, $1, $2) }
         )
     )
