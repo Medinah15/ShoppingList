@@ -14,6 +14,9 @@ struct MyListsView: View {
         set { appThemeRaw = newValue.rawValue }
     }
     
+    @State private var pendingDeleteIndex: Int? = nil
+       @State private var isShowingDeleteAlert = false
+
     init(lists: [ListItem] = []) {
         _lists = State(initialValue: lists)
     }
@@ -21,10 +24,10 @@ struct MyListsView: View {
     var body: some View {
         ZStack {
             Color.slBackground.ignoresSafeArea()
-            
             if lists.isEmpty { emptyState } else { contentList }
         }
-        .preferredColorScheme(appTheme.colorScheme)   
+        .preferredColorScheme(appTheme.colorScheme)
+        .tint(.slTurquoise)
         .toolbar(.hidden, for: .navigationBar)
         .safeAreaInset(edge: .top, spacing: 0) {
             HStack {
@@ -65,7 +68,16 @@ struct MyListsView: View {
             .padding(.horizontal, 16)
             .padding(.bottom, 20)
         }
-    }
+        
+        .alert("Удаление списка", isPresented: $isShowingDeleteAlert, presenting: pendingDeleteIndex) { idx in
+                    Button("Отменить", role: .cancel) {}
+                    Button("Удалить", role: .destructive) {
+                        deleteList(at: idx)
+                    }
+                } message: { _ in
+                    Text("Вы действительно хотите удалить\n список?")
+                }
+            }
     
     private var emptyState: some View {
         GeometryReader { proxy in
@@ -92,6 +104,10 @@ struct MyListsView: View {
                 
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                         Button(role: .destructive) {
+                            if let idx = lists.firstIndex(where: { $0.id == item.id }) {
+                                                            pendingDeleteIndex = idx          // только запоминаем
+                                                            isShowingDeleteAlert = true        // показываем alert
+                                                        }
                         } label: {
                             Image("trash")
                                 .tint(.slSystemRed)
@@ -117,6 +133,12 @@ struct MyListsView: View {
         .listRowSpacing(12)
         .padding(.top, 25)
     }
+    
+    private func deleteList(at index: Int) {
+        guard lists.indices.contains(index) else { return }
+        lists.remove(at: index)
+    }
+
 }
 
 #Preview("Empty") {

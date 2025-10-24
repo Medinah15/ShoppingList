@@ -11,7 +11,7 @@ struct ShoppingItemListView: View {
     @State private var items: [ShoppingItem]
     
     @State private var pendingDeleteIndex: Int? = nil
-       @State private var isShowingDeleteAlert = false
+    @State private var isShowingDeleteAlert = false
     
     init(items: [ShoppingItem] = []) {
         _items = State(initialValue: items)
@@ -41,7 +41,6 @@ struct ShoppingItemListView: View {
             .padding(.bottom, 20)
             .background(Color.slBackground)
         }
-        
        
         .alert("Удаление товара", isPresented: $isShowingDeleteAlert, presenting: pendingDeleteIndex) { idx in
                     Button("Отменить", role: .cancel) {}
@@ -170,10 +169,20 @@ struct ShoppingItemListView: View {
         .preferredColorScheme(.dark)
 }
 
-#Preview("Data") {
+#Preview("Data - Light ") {
     ShoppingItemListView(items: [
         ShoppingItem(title: "текст", quantity: 2, isPurchased: false),
         ShoppingItem(title: "текст", quantity: 2, isPurchased: false),
         ShoppingItem(title: "Чайник", quantity: 2, isPurchased: true)
     ])
+    .preferredColorScheme(.light)
+}
+
+#Preview("Data - Dark") {
+    ShoppingItemListView(items: [
+        ShoppingItem(title: "текст", quantity: 2, isPurchased: false),
+        ShoppingItem(title: "текст", quantity: 2, isPurchased: false),
+        ShoppingItem(title: "Чайник", quantity: 2, isPurchased: true)
+    ])
+    .preferredColorScheme(.dark)
 }
