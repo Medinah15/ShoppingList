@@ -1,40 +1,41 @@
+// ShoppingItemFormView.swift
 import SwiftUI
 
-enum ShoppingItemFormMode {
-    case create
-    case edit
-    
-    var title: String {
-        switch self {
-        case .create: return "Создание товара"
-        case .edit: return "Редактировать"
-        }
-    }
-}
-
 struct ShoppingItemFormView: View {
-    @Environment(\.dismiss) var dismiss
+    @Environment(\.dismiss) private var dismiss
+    @StateObject private var viewModel: ShoppingItemFormViewModel
     
-    @Binding var text: String
-    @Binding var quantity: String
-    @Binding var unit: String
-    @State private var hasValidationError = false
-    
-    let mode: ShoppingItemFormMode
-    let existingItems: [String]
-    let allUnits = ["шт", "кг", "г", "л", "мл"]
+    init(
+        mode: ShoppingItemFormMode,
+        existingItems: [String],
+        initialText: String = "",
+        initialQuantity: String = "",
+        initialUnit: String = "шт",
+        onSubmit: ((String, Double, String) -> Void)? = nil
+    ) {
+        _viewModel = StateObject(
+            wrappedValue: ShoppingItemFormViewModel(
+                mode: mode,
+                existingItems: existingItems,
+                initialText: initialText,
+                initialQuantity: initialQuantity,
+                initialUnit: initialUnit,
+                onSubmit: onSubmit
+            )
+        )
+    }
     
     var body: some View {
         VStack(spacing: 20) {
             header
             shoppingItemTitleTextField
             
-            if !suggestions.isEmpty {
+            if !viewModel.suggestions.isEmpty {
                 suggestionList
             } else {
                 HStack(spacing: 16) {
                     numberTextField
-                    unitSelector
+                    unitSelector    
                 }
             }
         }
@@ -49,9 +50,7 @@ struct ShoppingItemFormView: View {
                 .padding(.top, 4)
             
             HStack {
-                Button {
-                    dismiss()
-                } label: {
+                Button { dismiss() } label: {
                     Text("Отменить")
                         .font(.regular17)
                         .foregroundStyle(.slHint)
@@ -59,57 +58,58 @@ struct ShoppingItemFormView: View {
                 
                 Spacer()
                 
-                Text(mode.title)
+                Text(viewModel.mode.title)
                     .font(.semibold17)
                     .foregroundStyle(.slTextForegroundSecondary)
                 
                 Spacer()
                 
                 Button {
-                    saveItem()
-                    dismiss()
+                    if viewModel.save() { dismiss() }
                 } label: {
                     Text("Готово")
                         .font(.semibold17)
-                        .foregroundStyle(isFormValid ? .slTurquoise : .slHint)
+                        .foregroundStyle(viewModel.isFormValid ? .slTurquoise : .slHint)
                 }
-                .disabled(!isFormValid)
+                .disabled(!viewModel.isFormValid)
             }
         }
     }
     
     private var shoppingItemTitleTextField: some View {
         BaseTextField(
-            text: $text,
-            existingItems: existingItems,
+            text: $viewModel.text,
+            existingItems: viewModel.existingItems,
             inputType: .product,
-            onValidationChange: { isError in hasValidationError = isError}
+            onValidationChange: { viewModel.onTitleValidationChange($0) }
         )
     }
     
     private var numberTextField: some View {
-        TextField("", text: $quantity, prompt: Text("Количество").foregroundStyle(.slHint))
-            .keyboardType(.numberPad)
-            .font(.regular17)
-            .foregroundStyle(.slTextForegroundSecondary)
-            .padding(.horizontal, 16)
-            .frame(height: 54)
-            .background(
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(Color.slTileBackground)
-            )
-            .onChange(of: quantity) { _, newValue in
-                quantity = newValue.validatedAsDecimalInput()
-            }
+        TextField(
+            "",
+            text: $viewModel.quantity,
+            prompt: Text("Количество").foregroundStyle(.slHint)
+        )
+        .keyboardType(.numberPad)
+        .font(.regular17)
+        .foregroundStyle(.slTextForegroundSecondary)
+        .padding(.horizontal, 16)
+        .frame(height: 54)
+        .background(
+            RoundedRectangle(cornerRadius: 12)
+                .fill(Color.slTileBackground)
+        )
+        .onChange(of: viewModel.quantity) { _, newValue in
+            viewModel.onQuantityChange(newValue)
+        }
     }
     
     private var unitSelector: some View {
         Menu {
-            ForEach(allUnits, id: \.self) { unitOption in
-                Button {
-                    unit = unitOption
-                } label: {
-                    Label(unitOption, systemImage: unit == unitOption ? "checkmark" : "")
+            Picker("Ед. изм.", selection: $viewModel.unit) {
+                ForEach(viewModel.allUnits, id: \.self) { unitOption in
+                    Text(unitOption).tag(unitOption)
                 }
             }
         } label: {
@@ -120,7 +120,7 @@ struct ShoppingItemFormView: View {
                 
                 Spacer()
                 
-                Text(unit)
+                Text(viewModel.unit)
                     .font(.regular17)
                     .foregroundStyle(.slTurquoise)
                 
@@ -139,9 +139,9 @@ struct ShoppingItemFormView: View {
     
     private var suggestionList: some View {
         VStack(spacing: 4) {
-            ForEach(suggestions, id: \.self) { item in
+            ForEach(viewModel.suggestions, id: \.self) { item in
                 Button {
-                    text = item
+                    viewModel.applySuggestion(item)
                 } label: {
                     HStack {
                         Text(item)
@@ -155,70 +155,45 @@ struct ShoppingItemFormView: View {
                     .padding(.horizontal, 16)
             }
         }
-        .background(Color(.slTileBackground))
+        .background(Color.slTileBackground)
         .clipShape(RoundedRectangle(cornerRadius: 12))
     }
-    
-    private var suggestions: [String] {
-        existingItems.filter {
-            $0.localizedCaseInsensitiveContains(text) &&
-            !$0.isEmpty && $0 != text
+}
+
+#Preview("Create Item • Light") {
+    ZStack {
+        Color.black.opacity(0.3).ignoresSafeArea()
+        VStack(spacing: 8) {
+            ShoppingItemFormView(
+                mode: .create,
+                existingItems: ["House", "Tree", "Child", "Child dream", "Child book"]
+            )
+            Spacer()
         }
+        .background(Color.slBackground)
+        .clipShape(RoundedRectangle(cornerRadius: 20))
+        .frame(maxHeight: .infinity, alignment: .bottom)
+        .shadow(radius: 10)
+        .ignoresSafeArea(edges: .bottom)
     }
-    
-    private var isFormValid: Bool {
-        !text.trimmingCharacters(in: .whitespaces).isEmpty &&
-        !quantity.trimmingCharacters(in: .whitespaces).isEmpty &&
-        !hasValidationError
-    }
-    
-    private func saveItem() {
-        print("Item saved.")
-    }
+    .preferredColorScheme(.light)
 }
 
-struct ShoppingItemFormPreview: View {
-    @State var text: String = ""
-    @State var quantity: String = ""
-    @State var unit: String = "шт"
-    var mode: ShoppingItemFormMode
-    var existingItems: [String]
-    
-    var body: some View {
-        ZStack {
-            Color.black.opacity(0.3)
-                .ignoresSafeArea()
-            
-            VStack(spacing: 8) {
-                ShoppingItemFormView(
-                    text: $text,
-                    quantity: $quantity,
-                    unit: $unit,
-                    mode: mode,
-                    existingItems: existingItems
-                )
-                Spacer()
-            }
-            .background(Color(.slBackground))
-            .clipShape(RoundedRectangle(cornerRadius: 20))
-            .frame(maxHeight: .infinity, alignment: .bottom)
-            .shadow(radius: 10)
-            .ignoresSafeArea(edges: .bottom)
+#Preview("Create Item • Dark") {
+    ZStack {
+        Color.black.opacity(0.3).ignoresSafeArea()
+        VStack(spacing: 8) {
+            ShoppingItemFormView(
+                mode: .create,
+                existingItems: ["House", "Tree", "Child"]
+            )
+            Spacer()
         }
+        .background(Color.slBackground)
+        .clipShape(RoundedRectangle(cornerRadius: 20))
+        .frame(maxHeight: .infinity, alignment: .bottom)
+        .shadow(radius: 10)
+        .ignoresSafeArea(edges: .bottom)
     }
-}
-
-#Preview("Create Item light") {
-    ShoppingItemFormPreview(
-        mode: .create,
-        existingItems: ["House", "Tree", "Child", "Child dream", "Child book"]
-    )
-}
-
-#Preview("Create Item dark") {
-    ShoppingItemFormPreview(
-        mode: .create,
-        existingItems: ["House", "Tree", "Child"]
-    )
     .preferredColorScheme(.dark)
 }
