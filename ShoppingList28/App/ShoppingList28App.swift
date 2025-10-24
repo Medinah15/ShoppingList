@@ -11,9 +11,9 @@ import SwiftUI
 struct ShoppingList28App: App {
     @StateObject private var appState = AppState()
     @AppStorage("appTheme") private var appThemeRaw: String = AppTheme.system.rawValue
-
+    
     private var appTheme: AppTheme { AppTheme(rawValue: appThemeRaw) ?? .system }
-
+    
     var body: some Scene {
         WindowGroup {
             Group {
@@ -23,7 +23,6 @@ struct ShoppingList28App: App {
                     OnboardingView(isOnboardingCompleted: $appState.isOnboardingCompleted)
                 }
             }
-            // ВАЖНО: именно здесь перекрашиваем всё приложение
             .preferredColorScheme(appTheme.colorScheme)
         }
     }

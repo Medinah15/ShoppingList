@@ -7,15 +7,13 @@
 import SwiftUI
 
 struct ShoppingItemListView: View {
-    
     @State private var searchText: String = ""
     @State private var items: [ShoppingItem]
     
-    init(items: [ShoppingItem] = [
-        ShoppingItem(title: "текст", quantity: 2, isPurchased: false),
-        ShoppingItem(title: "текст", quantity: 2, isPurchased: false),
-        ShoppingItem(title: "Чайник", quantity: 2, isPurchased: true)
-    ]) {
+    @State private var pendingDeleteIndex: Int? = nil
+       @State private var isShowingDeleteAlert = false
+    
+    init(items: [ShoppingItem] = []) {
         _items = State(initialValue: items)
     }
     
@@ -23,24 +21,17 @@ struct ShoppingItemListView: View {
         ZStack {
             Color.slBackground.ignoresSafeArea()
             
-            List {
-                ForEach(filteredIndices, id: \.self) { idx in
-                    ShoppingItemCell(item: $items[idx])
-                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                            Button(role: .destructive) {
-                            } label: { Image( "trash") }
-                                .tint(.slSystemRed)
-                            
-                            Button {
-                            } label: { Image(systemName: "square.and.pencil") }
-                                .tint(.slSystemGrey)
-                        }
-                }
-            }
-            .listStyle(.plain)
-            .scrollContentBackground(.hidden)
+            if items.isEmpty { emptyState } else { contentList }
         }
-        
+        .tint(.slTurquoise)
+        .toolbar(.hidden, for: .navigationBar)
+        .safeAreaInset(edge: .top, spacing: 0) {
+            VStack(spacing: 15) {
+                header
+                searchField
+            }
+            .background(Color.slBackground)
+        }
         .safeAreaInset(edge: .bottom) {
             BaseButton(title: "Добавить товар", isActive: true) {
                 addItem()
@@ -51,17 +42,66 @@ struct ShoppingItemListView: View {
             .background(Color.slBackground)
         }
         
-        .toolbar(.hidden, for: .navigationBar)
-        .safeAreaInset(edge: .top, spacing: 0) {
-            VStack(spacing: 15) {
-                header
-                searchField
+       
+        .alert("Удаление товара", isPresented: $isShowingDeleteAlert, presenting: pendingDeleteIndex) { idx in
+                    Button("Отменить", role: .cancel) {}
+               
+                    Button("Удалить", role: .destructive) {
+                        deleteItem(at: idx)
+                    }
+                } message: { _ in
+                    Text("Вы действительно хотите удалить товар?")
+                }
             }
+    
+    private var emptyState: some View {
+        GeometryReader { proxy in
+            VStack {
+                Spacer(minLength: 0)
+                
+                ItemsListEmptyPlaceholder()
+                    .frame(maxWidth: min(proxy.size.width * 0.9, 360))
+                    .padding(.horizontal, 16)
+                
+                Spacer(minLength: 100)
+            }
+            .frame(width: proxy.size.width, height: proxy.size.height, alignment: .center)
         }
     }
     
+    private var contentList: some View {
+        List {
+            ForEach(filteredIndices, id: \.self) { idx in
+                ShoppingItemCell(item: $items[idx])
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
+                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                        Button(role: .destructive) {
+                            pendingDeleteIndex = idx
+                                                        isShowingDeleteAlert = true
+                        } label: {
+                            Image("trash")
+                                .tint(.slSystemRed)
+                        }
+                        
+                        Button {
+                            editItem(at: idx)
+                        } label: {
+                            Image(systemName: "square.and.pencil")
+                        }
+                        .tint(.slSystemGrey)
+                    }
+            }
+        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .listRowSpacing(12)
+        .padding(.top, 10)
+    }
+    
     private var header: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 18) {
             Button { /* back */ } label: { Image(systemName: "chevron.left") }
                 .frame(width: 8, height: 16)
                 .foregroundStyle(.slTextForegroundMainInverted)
@@ -71,13 +111,15 @@ struct ShoppingItemListView: View {
                 .foregroundStyle(.slTextForegroundMainInverted)
             
             Spacer()
-            Button { /* menu */ } label: { Image(systemName: "ellipsis.circle") }
-                .font(.system(size: 24))
-                .foregroundStyle(.slTextForegroundMainInverted)
+            
+            Button { /* menu */ } label: {
+                Image(systemName: "ellipsis.circle")
+                    .font(.system(size: 24))
+            }
+            .foregroundStyle(.slTextForegroundMainInverted)
         }
-        .padding(.top, 8)
+        .padding(.top, 11)
         .padding(.horizontal, 26)
-        .padding(.bottom, 8)
         .background(Color.slBackground)
     }
     
@@ -111,20 +153,27 @@ struct ShoppingItemListView: View {
     }
     
     private func editItem(at index: Int) {
-        
     }
     
     private func deleteItem(at index: Int) {
-        
+        items.remove(at: index)
     }
 }
 
-#Preview("ShoppingList Light") {
-    ShoppingItemListView()
+#Preview("Empty – Light") {
+    ShoppingItemListView(items: [])
         .preferredColorScheme(.light)
 }
 
-#Preview("ShoppingList Dark") {
-    ShoppingItemListView()
+#Preview("Empty – Dark") {
+    ShoppingItemListView(items: [])
         .preferredColorScheme(.dark)
+}
+
+#Preview("Data") {
+    ShoppingItemListView(items: [
+        ShoppingItem(title: "текст", quantity: 2, isPurchased: false),
+        ShoppingItem(title: "текст", quantity: 2, isPurchased: false),
+        ShoppingItem(title: "Чайник", quantity: 2, isPurchased: true)
+    ])
 }

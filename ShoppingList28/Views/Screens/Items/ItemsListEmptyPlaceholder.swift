@@ -11,9 +11,11 @@ struct ItemsListEmptyPlaceholder: View {
             Text("Давайте спланируем покупки!")
                 .font(.medium20)
                 .padding(.bottom, 4)
+                .foregroundStyle(.slTextForegroundSecondary)
             
             Text("Начните добавлять товары")
                 .font(.regular17)
+                .foregroundStyle(.slTextForegroundSecondary)
         }
     }
 }
