@@ -21,7 +21,7 @@ struct ContentView: View {
                             .environmentObject(router)
                         
                     case .shoppingItems(let list):
-                        ShoppingItemListView(items: [], navTitle: list.title)
+                        ShoppingItemListView(items: [], navTitle: list.title, listId: list.id)
                             .environmentObject(router)
                         
                     case .listEditorCreate:

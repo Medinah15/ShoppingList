@@ -4,12 +4,16 @@
 //
 //  Created by Medina Huseynova on 18.10.25.
 //
-// MyListsView.swift
+
 import SwiftUI
+import SwiftData
 
 struct MyListsView: View {
     @EnvironmentObject private var router: AppRouter
+    @Environment(\.modelContext) private var context
+    
     @StateObject private var viewModel: MyListsViewModel
+    
     @AppStorage("appTheme") private var appThemeRaw: String = AppTheme.system.rawValue
     private var appTheme: AppTheme {
         get { AppTheme(rawValue: appThemeRaw) ?? .system }
@@ -26,26 +30,30 @@ struct MyListsView: View {
             if viewModel.lists.isEmpty { emptyState } else { contentList }
         }
         .onAppear {
+            
+            viewModel.loadFromStore(context: context)
+            
             router.existingListTitles = viewModel.lists.map { $0.title }
+            
             router.onListEditorSubmit = { newItem in
-                viewModel.lists.append(newItem)
+                viewModel.createList(
+                    title: newItem.title,
+                    color: newItem.color,
+                    icon: newItem.iconName,
+                    context: context
+                )
                 router.existingListTitles = viewModel.lists.map { $0.title }
             }
             
             router.onListEditorUpdate = { id, newTitle, newColor, newIcon in
-                if let idx = viewModel.lists.firstIndex(where: { $0.id == id }) {
-                    let old = viewModel.lists[idx]
-                    let updated = ListItem(
-                        id: old.id,
-                        title: newTitle,
-                        color: newColor,
-                        iconName: newIcon,
-                        completed: old.completed,
-                        total: old.total
-                    )
-                    viewModel.lists[idx] = updated
-                    router.existingListTitles = viewModel.lists.map { $0.title }
-                }
+                viewModel.updateList(
+                    id: id,
+                    title: newTitle,
+                    color: newColor,
+                    icon: newIcon,
+                    context: context
+                )
+                router.existingListTitles = viewModel.lists.map { $0.title }
             }
         }
         .preferredColorScheme(appTheme.colorScheme)
@@ -60,7 +68,7 @@ struct MyListsView: View {
         ) { idx in
             Button("Отменить", role: .cancel) {}
             Button("Удалить", role: .destructive) {
-                viewModel.deleteList(at: idx)
+                viewModel.deleteList(at: idx, context: context)
                 router.existingListTitles = viewModel.lists.map { $0.title }
             }
         } message: { _ in
@@ -137,6 +145,7 @@ struct MyListsView: View {
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                        
                         Button {
                             viewModel.requestDelete(for: item.id)
                         } label: {
@@ -145,7 +154,7 @@ struct MyListsView: View {
                         
                         Button {
                             if let idx = viewModel.lists.firstIndex(where: { $0.id == item.id }) {
-                                viewModel.duplicate(at: idx)
+                                viewModel.duplicate(at: idx, context: context)
                                 router.existingListTitles = viewModel.lists.map { $0.title }
                             }
                         } label: {
@@ -178,8 +187,12 @@ struct MyListsView: View {
 
 #Preview("Empty") {
     MyListsView(lists: [])
+        .environmentObject(AppRouter())
+        .modelContainer(for: [ListEntity.self, ShoppingItemEntity.self], inMemory: true)
 }
 
 #Preview("Data") {
     MyListsView(lists: ListItem.mockList)
+        .environmentObject(AppRouter())
+        .modelContainer(for: [ListEntity.self, ShoppingItemEntity.self], inMemory: true)
 }

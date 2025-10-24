@@ -1,6 +1,7 @@
 import SwiftUI
 struct ShoppingItemCell: View {
     @Binding var item: ShoppingItem
+    var onTogglePurchased: (() -> Void)? 
     
     var body: some View {
         VStack {
@@ -28,7 +29,7 @@ struct ShoppingItemCell: View {
     
     var markPurchasedButton: some View {
         Button {
-            item.isPurchased.toggle()
+            onTogglePurchased?()
         } label: {
             Image(systemName: item.isPurchased ? "checkmark.square.fill" : "square")
                 .symbolRenderingMode(.palette)
@@ -50,7 +51,7 @@ struct ShoppingItemCell: View {
     }
     
     var itemQuantity: some View {
-        Text("\(item.quantity) \(item.unit)") 
+        Text("\(item.quantity) \(item.unit)")
             .font(.regular17)
             .foregroundStyle(item.isPurchased ? .slShoppingItemPurchased : .slTextForegroundSecondary)
             .lineLimit(1)

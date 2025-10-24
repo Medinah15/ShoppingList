@@ -6,13 +6,18 @@
 //
 // ShoppingItemListView.swift
 import SwiftUI
+import SwiftData
 
 struct ShoppingItemListView: View {
     @EnvironmentObject private var router: AppRouter
+    @Environment(\.modelContext) private var context
+    
     @StateObject private var viewModel: ShoppingItemListViewModel
     
-    init(items: [ShoppingItem] = [], navTitle: String = "Новый год") {
-        _viewModel = StateObject(wrappedValue: ShoppingItemListViewModel(items: items, navTitle: navTitle))
+    init(items: [ShoppingItem] = [], navTitle: String = "Новый год", listId: UUID? = nil) {
+        _viewModel = StateObject(
+            wrappedValue: ShoppingItemListViewModel(items: items, navTitle: navTitle, listId: listId)
+        )
     }
     
     var body: some View {
@@ -45,26 +50,27 @@ struct ShoppingItemListView: View {
         ) { idx in
             Button("Отменить", role: .cancel) {}
             Button("Удалить", role: .destructive) {
-                viewModel.confirmDelete(at: idx)
+                viewModel.confirmDelete(at: idx, context: context)
             }
         } message: { _ in
             Text("Вы действительно хотите удалить товар?")
         }
         .alert("Удаление купленных товаров", isPresented: $viewModel.isShowingBulkDeleteConfirm) {
             Button("Отменить", role: .cancel) {}
-            Button("Удалить", role: .destructive) { viewModel.deletePurchasedItems() }
+            Button("Удалить", role: .destructive) { viewModel.deletePurchasedItems(context: context) }
         } message: {
             Text("Вы действительно хотите\n удалить все купленные товары?")
         }
         .onAppear {
+            
+            viewModel.loadFromStore(context: context)
+            
             router.onItemFormSubmit = { newItem in
-                viewModel.items.append(newItem)
+                viewModel.insertItem(newItem, context: context)
             }
+            
             router.onItemFormUpdate = { index, newTitle, newQty, newUnit in
-                guard viewModel.items.indices.contains(index) else { return }
-                viewModel.items[index].title = newTitle
-                viewModel.items[index].quantity = newQty
-                viewModel.items[index].unit = newUnit
+                viewModel.updateItem(at: index, title: newTitle, quantity: newQty, unit: newUnit, context: context)
             }
         }
     }
@@ -90,7 +96,7 @@ struct ShoppingItemListView: View {
                 ShareLink(item: viewModel.exportText) {
                     Label("Поделиться", systemImage: "square.and.arrow.up")
                 }
-                Button { viewModel.uncheckAllItems() } label: {
+                Button { viewModel.uncheckAllItems(context: context) } label: {
                     Label("Снять отметки со всех товаров", systemImage: "arrow.2.circlepath")
                 }
                 Button(role: .destructive) {
@@ -144,32 +150,35 @@ struct ShoppingItemListView: View {
     private var contentList: some View {
         List {
             ForEach(viewModel.filteredIndices, id: \.self) { idx in
-                ShoppingItemCell(item: $viewModel.items[idx])
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
-                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                        
-                        Button {
-                            viewModel.requestDelete(at: idx)
-                        } label: {
-                            Image("trash")
-                        }
-                        .tint(.slSystemRed)
-                        
-                        Button {
-                            router.tempEditingItem = viewModel.items[idx]
-                            router.present(
-                                .itemFormEdit(
-                                    existing: viewModel.items.map { $0.title },
-                                    index: idx
-                                )
-                            )
-                        } label: {
-                            Image(systemName: "square.and.pencil")
-                        }
-                        .tint(.slSystemGrey)
+                ShoppingItemCell(
+                    item: $viewModel.items[idx],
+                    onTogglePurchased: { viewModel.togglePurchased(at: idx, context: context) } 
+                )
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
+                .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                    
+                    Button {
+                        viewModel.requestDelete(at: idx)
+                    } label: {
+                        Image("trash")
                     }
+                    .tint(.slSystemRed)
+                    
+                    Button {
+                        router.tempEditingItem = viewModel.items[idx]
+                        router.present(
+                            .itemFormEdit(
+                                existing: viewModel.items.map { $0.title },
+                                index: idx
+                            )
+                        )
+                    } label: {
+                        Image(systemName: "square.and.pencil")
+                    }
+                    .tint(.slSystemGrey)
+                }
             }
         }
         .listStyle(.plain)

@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import SwiftData
 
 @main
 struct ShoppingList28App: App {
@@ -25,5 +26,6 @@ struct ShoppingList28App: App {
             }
             .preferredColorScheme(appTheme.colorScheme)
         }
+        .modelContainer(for: [ListEntity.self, ShoppingItemEntity.self]) 
     }
 }
