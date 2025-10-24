@@ -13,6 +13,8 @@ struct ShoppingItemListView: View {
     @State private var pendingDeleteIndex: Int? = nil
     @State private var isShowingDeleteAlert = false
     
+    @State private var isShowingBulkDeleteConfirm = false
+    
     init(items: [ShoppingItem] = []) {
         _items = State(initialValue: items)
     }
@@ -51,7 +53,13 @@ struct ShoppingItemListView: View {
                 } message: { _ in
                     Text("Вы действительно хотите удалить товар?")
                 }
-            }
+                .alert("Удаление купленных товаров", isPresented: $isShowingBulkDeleteConfirm) {
+                            Button("Отменить", role: .cancel) {}
+                            Button("Удалить", role: .destructive) { deletePurchasedItems() }
+                        } message: {
+                            Text("Вы действительно хотите\n удалить все купленные товары?")
+                        }
+                    }
     
     private var emptyState: some View {
         GeometryReader { proxy in
@@ -66,6 +74,74 @@ struct ShoppingItemListView: View {
             }
             .frame(width: proxy.size.width, height: proxy.size.height, alignment: .center)
         }
+    }
+    
+    private var header: some View {
+        HStack(spacing: 18) {
+            Button { /* back */ } label: { Image(systemName: "chevron.left") }
+                .frame(width: 8, height: 16)
+                .foregroundStyle(.slTextForegroundMainInverted)
+            
+            Text("Новый год")
+                .font(.medium17)
+                .foregroundStyle(.slTextForegroundMainInverted)
+            
+            Spacer()
+            
+            Menu {
+                           // 1) Сортировка по алфавиту
+                           Button {
+                               sortAlphabetically()
+                           } label: {
+                               Label("Сортировать по Алфавиту", systemImage: "arrow.up.arrow.down")
+                           }
+
+                           // 2) Поделиться
+                           ShareLink(item: exportText) {
+                               Label("Поделиться", systemImage: "square.and.arrow.up")
+                           }
+
+                           // 3) Снять отметки со всех товаров
+                           Button {
+                               uncheckAllItems()
+                           } label: {
+                               Label("Снять отметки со всех товаров", systemImage: "arrow.2.circlepath")
+                           }
+
+                           // 4) Удалить купленные товары (destructive)
+                           Button(role: .destructive) {
+                               isShowingBulkDeleteConfirm = true
+                           } label: {
+                               Label("Удалить купленные товары", systemImage: "trash")
+                           }
+            } label: {
+                Image(systemName: "ellipsis.circle")
+                    .font(.system(size: 24))
+            }
+            .foregroundStyle(.slTextForegroundMainInverted)
+        }
+        .padding(.top, 11)
+        .padding(.horizontal, 26)
+        .background(Color.slBackground)
+    }
+    
+    private var searchField: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass")
+                .foregroundStyle(.slHint)
+            TextField("Поиск", text: $searchText)
+                .font(.regular17)
+                .foregroundStyle(.slHint)
+        }
+        .padding(.horizontal, 12)
+        .frame(height: 44)
+        .background(
+            RoundedRectangle(cornerRadius: 10)
+                .fill(.slSearchFieldBackground)
+        )
+        .padding(.horizontal, 16)
+        .padding(.bottom, 8)
+        .background(Color.slBackground)
     }
     
     private var contentList: some View {
@@ -99,47 +175,26 @@ struct ShoppingItemListView: View {
         .padding(.top, 10)
     }
     
-    private var header: some View {
-        HStack(spacing: 18) {
-            Button { /* back */ } label: { Image(systemName: "chevron.left") }
-                .frame(width: 8, height: 16)
-                .foregroundStyle(.slTextForegroundMainInverted)
-            
-            Text("Новый год")
-                .font(.medium17)
-                .foregroundStyle(.slTextForegroundMainInverted)
-            
-            Spacer()
-            
-            Button { /* menu */ } label: {
-                Image(systemName: "ellipsis.circle")
-                    .font(.system(size: 24))
-            }
-            .foregroundStyle(.slTextForegroundMainInverted)
-        }
-        .padding(.top, 11)
-        .padding(.horizontal, 26)
-        .background(Color.slBackground)
-    }
-    
-    private var searchField: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass")
-                .foregroundStyle(.slHint)
-            TextField("Поиск", text: $searchText)
-                .font(.regular17)
-                .foregroundStyle(.slHint)
-        }
-        .padding(.horizontal, 12)
-        .frame(height: 44)
-        .background(
-            RoundedRectangle(cornerRadius: 10)
-                .fill(.slSearchFieldBackground)
-        )
-        .padding(.horizontal, 16)
-        .padding(.bottom, 8)
-        .background(Color.slBackground)
-    }
+    private var exportText: String {
+           // текст для ShareLink
+           let lines = items.map { item in
+               let mark = item.isPurchased ? "✓" : "◻︎"
+               return "\(mark) \(item.title) — \(item.quantity) шт."
+           }
+           return lines.joined(separator: "\n")
+       }
+
+       private func sortAlphabetically() {
+           items.sort { $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending }
+       }
+
+       private func uncheckAllItems() {
+           for item in items.indices { items[item].isPurchased = false }
+       }
+
+       private func deletePurchasedItems() {
+           items.removeAll { $0.isPurchased }
+       }
     
     private var filteredIndices: [Int] {
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
