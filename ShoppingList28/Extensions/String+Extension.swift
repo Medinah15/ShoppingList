@@ -4,7 +4,7 @@ extension String {
     func validatedAsDecimalInput() -> String {
         var result = ""
         var separatorUsed = false
-
+        
         for (index, char) in self.enumerated() {
             if char.isWholeNumber {
                 result.append(char)
@@ -15,7 +15,7 @@ extension String {
                 separatorUsed = true
             }
         }
-
+        
         return result
     }
 }
